@@ -32,3 +32,5 @@ Checks and review (added for v0.4):
 - Rule from him (2026-12-02): render and look at each part before reporting.
 - `checks.py`: pre-print checks from the model (insert walls, screw lengths, tool access, assembly sweeps, overhangs per
   print orientation, bean gaps); prints a report and writes `checks.json`. `jellybee.py` also writes `test_coupon.stl`.
+- `make_3mf.py`: plate-ready 3MF files (several objects in one file, laid flat), e.g. `print-1-fit-test.3mf`. He wants one
+  3MF per print job that he can load and send (2026-12-03).

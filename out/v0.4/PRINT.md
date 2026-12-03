@@ -13,6 +13,9 @@ STEP: jellybee_v0_4.step (named bodies). STLs: one per part. Sizes in mm. Nothin
   bean out to the dish.
 
 ## Print first: the fit coupon
+Ready-made plate: `print-1-fit-test.3mf` (the coupon and two sensor spacers, laid flat). Geometry only: choose the
+printer, filament and settings in the slicer.
+
 `test_coupon.stl` (74 x 30 x 9.5, about 20 minutes): the bearing seat, the 5.1 rod bore, an insert hole, an M3 hole with
 counterbore, the break-beam dome hole, one bean pocket and one LED pocket. Try the real parts in it before any long print
 and tell Jaws what was tight or loose.
