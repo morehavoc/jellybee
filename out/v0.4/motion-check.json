@@ -3,7 +3,7 @@
  "overlaps": [],
  "min_gaps": {
   "disc/trim_crown": 0.8,
-  "disc/deck": 0.5,
+  "disc/deck": 0.8,
   "cone/trim_crown": 0.99,
   "cone/glass_tube": 5.92,
   "coupler/deck": 2.5,

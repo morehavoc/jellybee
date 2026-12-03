@@ -30,3 +30,5 @@ Checks and review (added for v0.4):
   rigid-body bean simulation from the STLs; writes `<tag>.json` (beans per pocket, where each bean ended, beans forced
   under the guard) and frames when rendering (join with ffmpeg). About 10 minutes for 150 beans x 8 s.
 - Rule from him (2026-12-02): render and look at each part before reporting.
+- `checks.py`: pre-print checks from the model (insert walls, screw lengths, tool access, assembly sweeps, overhangs per
+  print orientation, bean gaps); prints a report and writes `checks.json`. `jellybee.py` also writes `test_coupon.stl`.

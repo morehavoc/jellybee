@@ -319,3 +319,8 @@ motion-check.json).
   Open: motor heat near PLA; firmware should cut idle current.
 - **Speaker rim (his ask, 2026-12-02):** the shell has a 4 mm locating rim behind the grille (40.3 bore, tapered
   outside, open at the top so it prints unsupported). The separate speaker_ring part is gone; hot glue holds the speaker.
+- **Pre-print check pass (2026-12-02, his ask before a first mechanism print):** cad/v0.4/CHECKS.md, script
+  `checks.py` (insert walls, screw lengths, tool access, assembly sweeps, overhangs, bean gaps). Changes from it: disc
+  and guard gaps 1.0 mm (disc 9.5 thick), chute screws moved, hub 14 mm tall, pointed roof in the cone bore. Added
+  `test_coupon.stl` (print first). Estimated torque margin with a full tube is only about 1.3-1.6x: test early.
+  The first test print can be any filament; those beans get thrown away (his call).

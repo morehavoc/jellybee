@@ -34,7 +34,7 @@ P = dict(
     plinth_af=196.0, plinth_h=10.0, tray_floor=4.0,
     deck_t=9.0,              # flat underneath (prints with no support); holds the whole 625 bearing + a shoulder
     # metering disc
-    disc_d=88.0, disc_t=10.0, pockets=8, pocket_r=34.0,
+    disc_d=88.0, disc_t=9.5, pockets=8, pocket_r=34.0,
     exit_deg=-30.0,          # exit angle (front-right face)
     # chute
     chute_slope=35.0, chute_w=22.0,
@@ -254,7 +254,8 @@ REC = 1.5                                                    # disc recess depth
 REC_R = p.disc_d / 2 + 0.8
 BRG_TOP = TOP - REC                                          # bearing top = recess floor (93.5)
 deck -= cyl(REC_R, REC + 1, TOP - REC)
-BRG_Z = BRG_TOP - 4.5                                        # the bearing stands 0.5 mm proud of the recess floor and carries the disc
+FLOAT = 1.0                                                  # gap under the disc. Was 0.5: too little once the 5.1 bore's wobble (0.2 at the rim) and print error come off
+BRG_Z = BRG_TOP - 5.0 + FLOAT                                # the bearing stands FLOAT proud of the recess floor and carries the disc
 deck -= cyl(8.0 + FIT / 2, 5.0 + 0.01, BRG_Z)                # 625 seat: 16.1 bore (his +0.1 rule), light press
 deck -= cyl(5.5, 40, DECK_B - 20)                            # rod hole under the bearing: only the outer race sits on the shoulder
 deck -= EXIT * Pos(p.pocket_r, 0, DECK_B - 1) * Rot(0, 0, 90) * extrude(SlotCenterToCenter(EXIT_L - EXIT_W, EXIT_W), p.deck_t + 2)
@@ -271,7 +272,7 @@ keep("deck", deck)
 
 # ---------------- metering disc ----------------
 # Turns CLOCKWISE seen from above, so a pocket reaches the exit from its +angle side.
-DISC_Z = BRG_TOP + 0.5          # the disc floats 0.5 mm above the recess floor, sitting on the bearing's inner race
+DISC_Z = BRG_TOP + FLOAT        # the disc floats above the recess floor, sitting on the bearing's inner race (pocket depth = disc 9.5 + 1.0)
 disc = cyl(p.disc_d / 2, p.disc_t, DISC_Z)
 for k in range(p.pockets):
     a = 360.0 * k / p.pockets
@@ -285,7 +286,7 @@ for k in range(p.pockets):
         disc -= loft([lo.face(), hi.face()])
 # set-screw hub on top
 disc -= cyl(9.0, 0.4, DISC_Z - 0.01) - cyl(4.2, 1, DISC_Z - 0.5)   # relief ring: the flat underside touches only the inner race (prints flat on the bed)
-HUB_Z, HUB_H, HUB_R = DISC_Z + p.disc_t, 12.0, 7.0
+HUB_Z, HUB_H, HUB_R = DISC_Z + p.disc_t, 14.0, 7.0   # 14 tall: 3.5 mm of plastic above the radial insert (12 left only 1.5)
 SET_Z = HUB_Z + 8.5             # the set screw sits above the crown's inner wall, so a hex key reaches it with the crown on
 disc += Pos(0, 0, HUB_Z) * (Cylinder(HUB_R, HUB_H, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.0, 0, 0) * Box(12, 20, 40))   # flat at x = 5 keys the cone
 disc -= cyl(2.5 + FIT / 2, p.disc_t + HUB_H + 3, DISC_Z - 1.5)       # 5.1 bore for the 5 mm rod (his +0.1 rule)
@@ -297,7 +298,8 @@ keep("disc", REST * disc)
 
 # ---------------- cone: carries the pile, stirs it ----------------
 cone_z = HUB_Z
-GUARD_Z = DISC_Z + p.disc_t + 0.8                           # underside of the guard, 0.8 above the disc
+GUARD_GAP = 1.0
+GUARD_Z = DISC_Z + p.disc_t + GUARD_GAP                     # underside of the guard, 1.0 above the disc (was 0.8)
 GUARD_TOP = GUARD_Z + p.guard_h
 cone = Pos(0, 0, cone_z) * Cone(23, 4, 34, align=(Align.CENTER, Align.CENTER, Align.MIN))
 for k in range(4):              # 4 ridges up the cone (break arches)
@@ -306,6 +308,7 @@ ARM_Z = GUARD_TOP + 1.5         # 3 sweep arms just above the guard, swept back 
 for k in range(3):
     cone += Rot(0, 0, 120 * k) * Pos(0, 0, ARM_Z) * Rot(0, 0, -20) * Pos(16 + 13, 0, 0) * Box(26, 3, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))
 cone -= Pos(0, 0, cone_z - 0.01) * (Cylinder(HUB_R + 0.2, HUB_H + 0.4, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, 0) * Box(12, 20, 40))
+cone -= Pos(0, 0, cone_z + HUB_H + 0.39) * Cone(HUB_R + 0.2, 0.85, 6.6, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, cone_z) * Box(12, 20, 40)   # pointed roof over the hub bore: no flat ceiling to bridge
 cone -= cyl(0.85, 16, cone_z + 34 - 15)                     # 1/16 in brass wire, glued
 keep("cone", REST * cone)
 
@@ -349,7 +352,9 @@ ch_in = side_profile([(TH_IN, DECK_B + 1), (TH_IN, FLOOR_Z0), (CH_END + 1, floor
                       (CH_END + 1, roof_z(CH_END + 1)), (TH_OUT, DECK_B), (TH_OUT, DECK_B + 1)], HW)
 chute = ch_out - ch_in
 # one flange on the +side only (so the chute prints on its other side with nothing hanging): 2 x M3 x 8 up into the deck
-CHUTE_SCREWS_L = [(30.0, HW + 2 + 4.5), (41.0, HW + 2 + 4.5)]
+# positions set by two checks: >= 1.6 mm of plastic between each insert and the LED pockets (r 46+), and a straight
+# path for the driver past the hanger arm
+CHUTE_SCREWS_L = [(31.0, HW + 2 + 3.5), (38.5, HW + 2 + 3.5)]
 fl = Pos((TH_IN - 2 + 45.5) / 2, HW + 2 + 4.5 - 0.5, DECK_B - 3) * Box(45.5 - TH_IN + 2, 10.0, 3.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
 for r_, l_ in CHUTE_SCREWS_L:
     fl -= Pos(r_, l_, 0) * cyl(M3_CLR / 2, 6, DECK_B - 4)
@@ -433,6 +438,18 @@ keep("bee_stripes", (Pos(0, 0, BZ) * ((Pos(-3, 0, 0) * Rot(0, 90, 0) * Cylinder(
 wing = scale(Sphere(7), (1.0, 0.55, 0.12))
 keep("bee_wings", Pos(1, 0, BZ + 8) * (Pos(0, 6, 0) * Rot(25, 0, 15) * wing + Pos(0, -6, 0) * Rot(-25, 0, -15) * wing))
 
+# ---------------- fit-test coupon (print this first; not part of the assembly) ----------------
+# One small block with every fit that matters, so a 20-minute print answers the tolerance questions before a long one.
+coupon = Box(74, 30, 9.5, align=(Align.MIN, Align.CENTER, Align.MIN))
+coupon -= Pos(12, 0, 4.5) * cyl(8.0 + FIT / 2, 6) + Pos(12, 0, -1) * cyl(5.5, 12)                 # 625 seat 16.1, on its shoulder
+coupon -= Pos(27, 7, -1) * cyl(2.5 + FIT / 2, 12)                                                  # 5.1 bore for the rod
+coupon -= Pos(27, -7, 9.5 - INS_L - 1.5) * cyl(INS_D / 2, 10)                                      # insert hole 4.0 x 6.5
+coupon -= Pos(37, 7, -1) * cyl(M3_CLR / 2, 12) + Pos(37, 7, 9.5 - CB_L) * cyl(CB_D / 2, 5)         # M3 clearance + counterbore
+coupon -= Pos(37, -7, -1) * cyl(2.8, 12)                                                           # 5.6 hole for the break-beam dome
+coupon -= Pos(52, 0, -1) * Rot(0, 0, 90) * extrude(SlotCenterToCenter(POCKET_L - POCKET_W, POCKET_W), 12)   # one bean pocket
+coupon -= Pos(66, 0, -0.01) * Box(_ly, _lx, 6.0, align=(Align.CENTER, Align.CENTER, Align.MIN)) + Pos(66, 0, -1) * cyl(2.5, 12)   # LED pocket (from below) + light hole
+EXTRA = {"test_coupon": coupon}
+
 # pairs that touch or nest on purpose (a fit, not a clash)
 SKIP = {frozenset(x) for x in [
     ("shaft", "disc"), ("shaft", "coupler"), ("shaft", "bearing_625"), ("bearing_625", "deck"), ("coupler", "motor"), ("shaft", "motor"),
@@ -468,6 +485,8 @@ def main():
     for n, s in parts.items():
         export_stl(s, os.path.join(OUT, f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)
         s.label = n
+    for n, s_ in EXTRA.items():
+        export_stl(s_, os.path.join(OUT, f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)
     export_step(Compound(label="jellybee_" + VERSION.replace(".", "_"), children=list(parts.values())),
                 os.path.join(OUT, "jellybee_" + VERSION.replace(".", "_") + ".step"))
     vols = {n: round(s.volume / 1000, 1) for n, s in parts.items()}

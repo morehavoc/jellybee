@@ -1,0 +1,356 @@
+{
+ "insert_walls": [
+  [
+   "post 1 top",
+   1.0
+  ],
+  [
+   "post 2 top",
+   1.0
+  ],
+  [
+   "post 3 top",
+   1.0
+  ],
+  [
+   "hanger pillar 1 top",
+   1.0
+  ],
+  [
+   "hanger pillar 2 top",
+   1.0
+  ],
+  [
+   "hanger pillar 3 top",
+   1.0
+  ],
+  [
+   "hanger pillar 4 top",
+   1.0
+  ],
+  [
+   "deck top, crown 1",
+   1.0
+  ],
+  [
+   "deck top, crown 2",
+   1.0
+  ],
+  [
+   "deck top, crown 3",
+   1.0
+  ],
+  [
+   "deck underside, chute 1",
+   1.0
+  ],
+  [
+   "deck underside, chute 2",
+   1.0
+  ],
+  [
+   "shell boss 1",
+   1.0
+  ],
+  [
+   "shell boss 2",
+   1.0
+  ],
+  [
+   "shell boss 3",
+   1.0
+  ],
+  [
+   "disc hub, radial (plastic above/below)",
+   1.0
+  ]
+ ],
+ "screws": [
+  [
+   "deck -> posts",
+   10,
+   5.8,
+   4.2,
+   6.5,
+   true
+  ],
+  [
+   "deck -> hanger",
+   10,
+   5.8,
+   4.2,
+   6.5,
+   true
+  ],
+  [
+   "crown -> deck",
+   10,
+   5.8,
+   4.2,
+   6.5,
+   true
+  ],
+  [
+   "tray -> shell",
+   10,
+   5.0,
+   5.0,
+   6.5,
+   true
+  ],
+  [
+   "chute -> deck",
+   8,
+   3.0,
+   5.0,
+   6.0,
+   true
+  ],
+  [
+   "motor -> hanger",
+   8,
+   4.0,
+   4.0,
+   4.5,
+   true
+  ]
+ ],
+ "access": [
+  [
+   "post screw 1 (from top, crown on)",
+   []
+  ],
+  [
+   "post screw 2 (from top, crown on)",
+   []
+  ],
+  [
+   "post screw 3 (from top, crown on)",
+   []
+  ],
+  [
+   "hanger screw 1 (from top, crown off)",
+   []
+  ],
+  [
+   "hanger screw 2 (from top, crown off)",
+   []
+  ],
+  [
+   "hanger screw 3 (from top, crown off)",
+   []
+  ],
+  [
+   "hanger screw 4 (from top, crown off)",
+   []
+  ],
+  [
+   "crown screw 1 (from top)",
+   []
+  ],
+  [
+   "crown screw 2 (from top)",
+   []
+  ],
+  [
+   "crown screw 3 (from top)",
+   []
+  ],
+  [
+   "chute screw 1 (from below, motor hung)",
+   []
+  ],
+  [
+   "chute screw 2 (from below, motor hung)",
+   []
+  ],
+  [
+   "motor screw 1 (hex key, hanger off deck)",
+   []
+  ],
+  [
+   "motor screw 2 (hex key, hanger off deck)",
+   []
+  ],
+  [
+   "motor screw 3 (hex key, hanger off deck)",
+   []
+  ],
+  [
+   "motor screw 4 (hex key, hanger off deck)",
+   []
+  ],
+  [
+   "hub set screw (key, crown on, cone off)",
+   []
+  ]
+ ],
+ "sweeps": [
+  [
+   "deck module onto the posts, no shell (bench build)",
+   []
+  ],
+  [
+   "shell (with speaker + eight) over the posts onto the tray",
+   []
+  ],
+  [
+   "deck module into the shell (final build)",
+   []
+  ],
+  [
+   "crown down over the disc",
+   []
+  ],
+  [
+   "cone down over the hub (crown on)",
+   []
+  ],
+  [
+   "disc down onto the rod (crown off)",
+   []
+  ]
+ ],
+ "overhangs": {
+  "trim_plinth": {
+   "total": 63,
+   "bands": [
+    [
+     5.0,
+     "flat",
+     63
+    ]
+   ]
+  },
+  "shell": {
+   "total": 1143,
+   "bands": [
+    [
+     57.0,
+     "sloped",
+     130
+    ],
+    [
+     38.0,
+     "sloped",
+     96
+    ],
+    [
+     33.0,
+     "sloped",
+     87
+    ],
+    [
+     45.0,
+     "flat",
+     69
+    ],
+    [
+     28.0,
+     "sloped",
+     61
+    ],
+    [
+     52.0,
+     "sloped",
+     53
+    ],
+    [
+     43.0,
+     "sloped",
+     53
+    ]
+   ]
+  },
+  "deck": {
+   "total": 752,
+   "bands": [
+    [
+     6.0,
+     "flat",
+     752
+    ]
+   ]
+  },
+  "trim_crown": {
+   "total": 1275,
+   "bands": [
+    [
+     10.0,
+     "flat",
+     1189
+    ],
+    [
+     14.0,
+     "flat",
+     86
+    ]
+   ]
+  },
+  "disc": {
+   "total": 213,
+   "bands": [
+    [
+     0.0,
+     "flat",
+     199
+    ]
+   ]
+  },
+  "cone": {
+   "total": 238,
+   "bands": [
+    [
+     8.0,
+     "flat",
+     214
+    ]
+   ]
+  },
+  "motor_mount": {
+   "total": 0,
+   "bands": []
+  },
+  "chute": {
+   "total": 910,
+   "bands": [
+    [
+     24.0,
+     "flat",
+     894
+    ],
+    [
+     31.0,
+     "sloped",
+     15
+    ]
+   ]
+  },
+  "test_coupon": {
+   "total": 40,
+   "bands": [
+    [
+     6.0,
+     "flat",
+     40
+    ]
+   ]
+  },
+  "trim_dish": {
+   "total": 0,
+   "bands": []
+  }
+ },
+ "gaps": {
+  "disc_to_deck": 1.0,
+  "disc_to_guard": 1.0,
+  "disc_to_crown_radial": 0.8,
+  "pocket": [
+   16.6,
+   10.9,
+   10.5
+  ],
+  "rest_overlap_mm": 4.25,
+  "smallest_bean_dia": 8.46
+ }
+}

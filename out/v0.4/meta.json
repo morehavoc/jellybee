@@ -23,7 +23,7 @@
   "tray_floor": 4.0,
   "deck_t": 9.0,
   "disc_d": 88.0,
-  "disc_t": 10.0,
+  "disc_t": 9.5,
   "pockets": 8,
   "pocket_r": 34.0,
   "exit_deg": -30.0,
@@ -45,7 +45,7 @@
   "guard_h": 6.0,
   "dish_h": 16.0
  },
- "fill_z": 272.8,
+ "fill_z": 273.0,
  "top": 95.0,
  "beans_r": 47.95,
  "cone_z": 104.0,
@@ -92,9 +92,9 @@
   "speaker": 26.3,
   "shell": 153.6,
   "deck": 213.2,
-  "disc": 49.2,
-  "cone": 22.1,
-  "trim_crown": 116.5,
+  "disc": 47.0,
+  "cone": 21.4,
+  "trim_crown": 117.3,
   "sensor_beam": 3.5,
   "chute": 13.2,
   "trim_dish": 24.0,
@@ -110,8 +110,8 @@
   "bee_stripes": 2.0,
   "bee_wings": 0.2
  },
- "tube_z": 107.8,
- "guard_z": 104.8,
+ "tube_z": 108.0,
+ "guard_z": 105.0,
  "guard_half_deg": 50.0,
  "pocket": [
   16.6,
@@ -119,7 +119,7 @@
  ],
  "leadin": true,
  "guard_chamfer": false,
- "disc_z": 94.0,
+ "disc_z": 94.5,
  "rod_len": 44.0,
  "tube_capacity_ml": 1170
 }
