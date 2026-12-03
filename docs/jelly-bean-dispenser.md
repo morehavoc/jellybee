@@ -314,3 +314,6 @@ motion-check.json).
   5.6 mm pitch, points up, 33.5 x 38.7 mm overall (review/grille.png).
 - **Git (his ask, 2026-12-02):** everything is mirrored to the private repo morehavoc/jellybee (clone ~/repos/jellybee)
   by `sh Loose/scripts/jellybee-repo/sync.sh "message"`; run it at the end of every run that changes the project.
+- **Motor stays hanging under the deck (his call, 2026-12-02),** provided it is strong enough. Checked by hand
+  (cad/v0.4/STRENGTH.md): margins of 40x or more on weight and torque; gussets added to the hanger arms for stiffness.
+  Open: motor heat near PLA; firmware should cut idle current.

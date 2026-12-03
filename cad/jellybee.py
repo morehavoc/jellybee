@@ -394,6 +394,10 @@ for sx in (-1, 1):
         hang -= Pos(sx * 15.5, sy * 15.5, 0) * cyl(M3_CLR / 2, PL_T + 2, m_top - 1)
 for k in range(4):
     hang += Rot(0, 0, 45 + 90 * k) * Pos(HANG_R, 0, 0) * (cyl(5.5, DECK_B - m_top, m_top))
+# a gusset on each arm, from just outside the motor screw head up into the pillar: makes the arms about 30x stiffer
+# (first resonance of the motor on bare 4 mm arms would be near 110 Hz, in a stepper's range). Prints with no support.
+for k in range(4):
+    hang += Rot(0, 0, 45 + 90 * k) * side_profile([(27.0, m_top + PL_T - 0.1), (HANG_R - 3.0, m_top + PL_T - 0.1), (HANG_R - 3.0, m_top + PL_T + 22.0)], 1.75)
 hang = MOT * hang
 for x, y in HANGERS:
     hang -= Pos(x, y, 0) * insert_hole(DECK_B, up=False)
