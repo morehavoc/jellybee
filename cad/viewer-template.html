@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jellybee v0.1: 3D</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#141217;color:#eee;font-family:-apple-system,Helvetica,sans-serif}
+model-viewer{width:100%;height:calc(100% - 64px);--poster-color:#141217}
+.bar{height:64px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{background:#2a2630;color:#f5d76e;border:1px solid #4a4250;border-radius:18px;padding:8px 14px;font-size:15px}
+button.on{background:#f5c518;color:#141217}
+.hint{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:13px;color:#999}
+</style></head><body>
+<div class="hint">Jellybee v0.1 · drag to orbit · pinch to zoom · two fingers to pan</div>
+<model-viewer id="mv" src="__FULL__"
+  camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.1" environment-image="neutral"
+  camera-orbit="35deg 70deg 0.75m" min-camera-orbit="auto auto 0.12m" max-camera-orbit="auto auto 2m" auto-rotate auto-rotate-delay="4000"></model-viewer>
+<div class="bar">
+  <button id="full" class="on">Whole thing</button>
+  <button id="mech">Mechanism only</button>
+  <button id="rot">Spin</button>
+</div>
+<script>
+const FULL='__FULL__', MECH='__MECH__';
+const mv=document.getElementById('mv'),f=document.getElementById('full'),m=document.getElementById('mech'),r=document.getElementById('rot');
+f.onclick=()=>{mv.src=FULL;f.classList.add('on');m.classList.remove('on')};
+m.onclick=()=>{mv.src=MECH;m.classList.add('on');f.classList.remove('on')};
+r.onclick=()=>{mv.autoRotate=!mv.autoRotate;r.classList.toggle('on',mv.autoRotate)};
+r.classList.add('on');
+</script>
+</body></html>

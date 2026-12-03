@@ -1,0 +1,49 @@
+{
+ "beans": 150,
+ "seconds": 9.0,
+ "deg_per_s": 60.0,
+ "seed": 21,
+ "dropped_while_settling": 0,
+ "dropped_while_turning": 11,
+ "pocket_passes": 12,
+ "beans_per_pass_histogram": {
+  "0": 2,
+  "1": 11
+ },
+ "beans_per_pass": [
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "drop_times": [
+  0.992,
+  1.75,
+  2.483,
+  3.242,
+  3.983,
+  4.742,
+  5.483,
+  6.242,
+  6.975,
+  7.733,
+  8.492
+ ],
+ "ended": {
+  "dish": 11,
+  "tube": 139,
+  "chute_or_spout": 0,
+  "under_disc": 0,
+  "elsewhere": 0
+ },
+ "forced_under_guard": 0
+}

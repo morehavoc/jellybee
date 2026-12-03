@@ -1,0 +1,312 @@
+# Jelly bean dispenser (Christmas gift for Danny and Bethany)
+
+Thread t-770afzny. Started 2026-11-28. Due before Christmas (about 4 weeks).
+
+## Goal
+WiFi device that dispenses an exact number of jelly beans on command. Local web page, REST API, and an MCP
+endpoint so any app or AI can hand out rewards.
+
+## Accuracy plan
+1. Pick one bean: Jelly Belly (the most uniform common bean, about 10 mm wide and 15–18 mm long; measure a bag before
+   locking the CAD).
+2. Meter it: a 3D-printed rotating disc with bean-sized pockets under the hopper, plus a stirring finger so beans don't
+   bridge. One pocket holds exactly one bean (the same idea as a planter's seed meter).
+3. Count what actually falls: an IR break-beam across the exit chute. Firmware turns the disc until the beam has
+   counted N beans, so a missed or double pocket doesn't matter. This closed loop is what makes it accurate.
+4. Jam handling: if no bean for X seconds, reverse briefly and retry; after a few tries report "empty or jammed".
+
+## Hardware (draft)
+- ESP32-S3 board (he has used the Metro ESP32-S3)
+- Small stepper (28BYJ-48 + ULN2003) or an N20 gear motor
+- IR break-beam pair (Adafruit 3mm or 5mm)
+- Optional: a button for manual dispensing, an LED ring, a low-level sensor in the hopper
+- 3D-printed hopper (about 1 lb of beans), disc, chute, and cup
+
+## Firmware / API (draft)
+- WiFi setup with a captive portal (WiFiManager), then mDNS at jellybeans.local
+- Web page: Dispense 1/3/5, count today, hopper status, settings (daily cap, token)
+- REST: `POST /api/dispense {"count": n, "reason": "..."}`, `GET /api/status`, `GET /api/history`
+- MCP (Streamable HTTP at `/mcp`): tools `dispense(count, reason)`, `status()`, `history()`
+- Bearer token on API and MCP; a daily cap and a per-call max so an AI can't empty it
+
+## Decisions (2026-11-29)
+- Jelly Belly only. One machine. Brain: his last spare XIAO ESP32-C6. Torque matters. Buy from Amazon where possible.
+- Hopper: his glass bell jar, sitting on the base; beans rest on a funnel floor inside it, and you lift the jar to refill.
+- Look: as extravagant as possible, with hidden LEDs. Concepts A Apothecary / B Clockwork / C Specimen in
+  Loose/files/jelly-bean-dispenser/concepts.html (+ .png).
+
+## Draft parts list (not priced yet)
+- XIAO ESP32-C6 (have)
+- NEMA 17 stepper, pancake or 40 mm (high torque, and its torque holds at low speed) + TMC2209 driver (silent;
+  StallGuard can sense a jam)
+- 12 V 2 A supply + a 12→5 V buck for the XIAO and the LEDs (or his UBEC)
+- IR break-beam pair, 3 or 5 mm
+- WS2812B / SK6812 ring or strip for the collar, plus a short strip under the dish
+- Optional: GC9A01 1.28" round display (concept C), an arcade or brass push button, a small I2S speaker for a chime
+- Printed parts, M3 heat-set inserts and screws, felt pads
+
+## Open questions
+- Bell jar size: inside diameter of the rim, height, and whether the rim is flat ground glass
+
+## Aimed at Danny (2026-11-29)
+He wants it in Danny's taste, not his own. Danny (Daniel Reeves) co-founded Beeminder with Bethany Soule and writes
+AGI Friday. In Oct 2013 on the Beeminder forum ("Automated positive reinforcement",
+https://forum.beeminder.com/t/automated-positive-reinforcement/1460) Danny asked for a randomized reward schedule,
+"dispense a jellybean with probability 1/3", and an honor-system version where a "pleasant pavlovian bell chimes".
+Concept "Jellybee" (Loose/files/jelly-bean-dispenser/concept-danny.html): honeycomb base, an LED infinibee flying a
+figure-eight track, a real brass bell struck by a solenoid, built-in reward schedules (fixed, probability, Poisson,
+maximum dry spell), a Beeminder webhook trigger, and MCP tools roll/dispense/status/history.
+
+## His calls (2026-11-29, later)
+- Bee themed. No physical solenoid bell: they tried one before and couldn't make it quiet. Plan instead: a sampled chime
+  through a MAX98357A I2S amp and a small speaker, with adjustable volume.
+- Bethany asked him to build this long ago; she may do the integration coding (Beeminder etc.). So: firmware exposes a
+  clean REST/MCP API and webhook hooks, and is open for her to change (OTA updates from the web page).
+- USB-C power wanted. Plan: USB-C PD trigger board (15 V) from a 30 W+ PD charger shipped with the gift; TMC2209 runs
+  the NEMA 17 at 15 V; a buck converter makes 5 V for the XIAO, the LEDs and the amp.
+- Figure-eight LED track options: a small custom PCB with ~40 WS2812-type LEDs on an exact lemniscate (ordered from
+  JLCPCB, about 1–2 weeks) under a printed diffuser (recommended), or side-bend "S-type" addressable strip in a printed
+  channel (fallback).
+- Refill: lift the bell jar off by its knob, pour beans onto the funnel floor, set the jar back (assuming it's an
+  open-bottom cloche).
+
+## Filled to the top (2026-11-29)
+Danny will fill it as full as possible. Consequences:
+- Weight: Jelly Belly is roughly 400 beans per lb, about 2.5 cups. A 4 L jar holds about 6–7 lb, and all of that
+  presses on the disc. Fix: a printed baffle cone over the disc so it only feels a small column of beans (the way grain
+  hoppers and gumball machines do it), plus a soft flap at the pocket edge so the motor never shears a bean. The TMC2209
+  senses stalls and backs off.
+- Refill: lifting an open-bottom jar off a full pile spills it. Options: (1) fill through the top if the jar has a
+  removable knob or stopper; (2) jar locks into a collar with a rotating shutter: twist off, flip, fill rim-up, lock,
+  flip back, twist on (the shutter opens). Waiting on his jar details.
+
+## Jar and fill limit (2026-11-29)
+- Jar: Farmlyn Creek glass dome cloche with wood base, listed at 5.1 x 5.1 x 10 in (https://www.amazon.com/dp/B08C4HRNYV),
+  open bottom. He'll measure the real inside diameter and height.
+- Keep the lift-off jar refill. To stop overfilling and spills: a clear acrylic tube (about 4 in OD, about 6 in tall)
+  stands on the base inside the jar and holds the beans. Lifting the jar never spills, and the tube's rim is the
+  maximum fill. The LED ring underneath edge-lights the tube so its rim glows. A small bee on a thin brass wire rises
+  from the baffle cone's tip and hovers just above the rim: "fill to the bee". A 4 in tube 6 in tall holds about
+  1 L, roughly 1.8 lb or about 700 beans.
+
+## CAD v0.1 (2026-11-29)
+Source: Loose/scripts/jellybee-cad (build123d model jellybee.py, Blender render.py, README). Output:
+Loose/files/jelly-bean-dispenser/cad/v0.1 (jellybee_v0_1.step for Fusion, STL per part, render-hero/front/inside.png).
+- Hex base, 180 mm across the flats and 95 mm tall, on a brass-look plinth 196 mm across. The figure-eight window is
+  on the front face, the chute and dish on the front-right, a honeycomb speaker grille on the back-left, USB-C at the
+  back.
+- Deck with grooves for the jar and the acrylic tube (4 in tube, 150 mm tall, about 0.97 L, LED ring under its rim).
+- 92 mm metering disc with 8 bean pockets at a 34 mm radius, agitator ribs, a baffle cone riding on the disc, and a
+  guard over the exit sector.
+- Exit hole, then a 35° chute, the break-beam, and a 68 mm dish. NEMA 17 pancake on posts below the funnel, a coupler,
+  and a 5 mm shaft through a 625-2RS bearing in the deck, so the weight of the beans rests on the deck.
+- The clash check (every pair of parts) is clean. Still to do: the real jar and bean measurements, honeycomb surface
+  on the shell, a nicer spout and dish, the bee's wings (they render blocky), and the shell split for printing.
+- 3D viewer: Loose/files/jelly-bean-dispenser/cad/v0.1/viewer.html (whole thing or mechanism only) and jellybee.usdz
+  (iPhone AR). Diagrams: section-AA.svg/.png (the bean path) and plan-disc.svg/.png (how the metering works).
+
+## Brass and agitator (2026-11-29)
+- He likes the concept but isn't sure how we'd get brass. Plan: print the trim (plinth band, chute, collar) in silk
+  gold or brass-filled PLA, finished with Rub 'n Buff if needed. Buy the dish (a small brass trinket dish or bowl) and
+  use K&S brass rod for the bee's wire. Fallback: drop brass for honey-gold.
+- Agitator for v0.2: the cone already turns with the disc. Add (a) 2–3 curved sweep arms on the cone skirt, about
+  3 mm above the pockets, that push beans into them, and (b) a "honey dipper" spindle with ridges up the centre that
+  breaks arches in the column (it turns, so the bee turns slowly as it dispenses). Firmware: a small back-and-forth
+  jiggle before each dispense, and a reverse on a jam.
+
+## Power decision (2026-11-29)
+USB-C PD, with the trigger set to **9 V** instead of 15 V. The disc turns slowly, so the stepper's torque comes from
+the current the TMC2209 sets; more voltage only helps at higher speed. Nearly every USB-C charger of 18 W or more
+supplies 9 V, while many phone chargers don't do 15 V. Budget: about 1 A for the motor plus the LEDs and amp, within
+2 A at 9 V. Ship it with a 20–30 W charger anyway. Firmware reads the input voltage (a divider to a XIAO ADC pin);
+under about 8.5 V it doesn't move the motor and shows a "needs a USB-C charger" light pattern.
+
+## Beeminder webhook (his idea, 2026-11-29)
+Every time the machine is triggered, it adds a datapoint to a Beeminder goal, which makes a counting-up goal of rewards.
+- Firmware sends `POST https://www.beeminder.com/api/v1/users/{user}/goals/{goal}/datapoints.json` with `auth_token`,
+  `value`, `comment` and `requestid` = the dispense id, so a retry never double-counts.
+- value = 1 per trigger (his description; "value = beans dispensed" is a setting). The comment holds how many it
+  dispensed, plus who triggered it and why, e.g. "🐝 3 beans · Claude via MCP · finished the run"; "0 beans" when the
+  random roll misses.
+- Setup page: Beeminder username, goal slug, auth token (stored on the device, never shown again), on/off, value mode.
+- If it's offline, datapoints wait in a small flash queue and send when it reconnects.
+- A generic outbound webhook alongside it: JSON POST to any URL on each dispense (id, count, source, reason, time),
+  for Bethany to wire up whatever she likes.
+
+## Webhook, simplified (his call, 2026-11-29): keep it maintainable
+One "Webhook" section on the settings page. That replaces the separate Beeminder + generic webhook design above.
+- Fields: **URL**, **API token** (optional), **Value: 1 per trigger / bean count**.
+- If the URL is a Beeminder goal URL (`https://www.beeminder.com/<user>/<goal>`), the firmware sends a Beeminder
+  datapoint: `POST /api/v1/users/<user>/goals/<goal>/datapoints.json` with auth_token, value, the comment
+  ("🐝 3 beans · <source> · <reason>"), and requestid = dispense id.
+- Any other URL gets a plain JSON POST: `{"id","beans","value","source","reason","time"}`, with
+  `Authorization: Bearer <token>` if a token is set.
+- Delivery: try 3 times with backoff, held in RAM only (no flash queue). The requestid keeps Beeminder from counting
+  a retry twice.
+- About 100 lines in a single `webhook.cpp`, so it's easy for Bethany to read and change.
+
+## Jar measured (2026-11-29)
+- Glass: OD about 130, wall about 3, ID about 123.5–124 mm; straight inside height 190 mm to where the dome starts.
+- Wooden base slot: ID 117.3–117.8, OD 131.5–132.3 mm. Our printed slot copies it at 117.5 / 132.0 (about 7 mm wide,
+  so the 3 mm glass has room). Slot depth still to measure (4 mm assumed).
+- CAD (v0.2-wip, Loose/files/jelly-bean-dispenser/cad/v0.2-wip): jar and slot at the measured sizes, tube now
+  100 x 2 mm and 165 mm tall (it ends below where the dome starts, and the bee hovers just above it). About 1.1 L,
+  roughly 1.8 lb of beans. Clash check clean.
+
+## LEDs and jar seat (his calls, 2026-11-29)
+- No custom figure-eight PCB and no side-emitting tape. Use one **WS2812B addressable fairy string** (BTF-LIGHTING,
+  50 LEDs on copper wire, 10 cm apart, 5 V, GRB; https://www.amazon.com/dp/B0BVZLSDH6, $8.49): about 20 LEDs glued
+  into divots behind a printed white figure eight (the extra wire between LEDs loops behind it), about 18 in divots
+  under the tube rim, about 6 around the bee. Feed 5 V at the start of the string; we only use about 4.5 m.
+- The bee doesn't spin. Its wires can't go up a turning spindle, so a stationary printed halo ring sits on the tube rim,
+  holding about 6 LEDs, with the bee hanging inside it on brass wire. The halo's wire runs down between the tube and the
+  glass. The agitator spindle turns on its own below it.
+- The jar slot goes deeper than the wood's 4 mm: about 10 mm, using a raised silk-gold collar on the deck, so the jar
+  sits firmly.
+- The tube doesn't need to reach the top: 150–165 mm, which leaves the bee room and lowers the weight on the disc.
+
+## Lights ordered; the bee's wires go up a fixed brass post (2026-11-29)
+- The fairy string is ordered. Power: one WS2812B is about 60 mA at full white, so 45 of them is up to 2.7 A at 5 V.
+  The firmware caps the LEDs at about 1.5 A (FastLED power limit), which suits the MP1584 buck and the 9 V budget.
+  The normal glow uses a fraction of that.
+- His idea: run the bee's LED wires up a brass tube in the middle. That needs the centre post to stay still, so v0.2
+  changes the drive: a **stationary 5/16 in brass tube** (K&S 8211, 0.029 in wall, ID about 6.5 mm) is fixed in the
+  deck. The disc and agitator turn around it on a printed bushing. The motor moves off-centre and drives the disc
+  through a printed ring gear on the disc's underside, which also adds reduction (more torque). The fairy string runs
+  base → figure eight → tube rim → up the post → bee halo (the end of the chain). The 5 mm shaft, coupler and 625
+  bearings become spares.
+
+## Keep it simple (his call, 2026-11-29)
+No lights at the bee for now, no brass tube and no off-centre drive. The design goes back to: motor under the centre,
+shaft through the deck bearing, and the bee on the 1/16 in brass rod riding on the cone (it turns slowly while
+dispensing). The fairy string lights only the figure eight (~20) and the tube rim (~18), leaving about 12 spare.
+This replaces the "brass post" plan above.
+
+## Bean weights (measured 2026-12-02)
+- 10 beans = 10 g, 20 = 21 g, 30 = 32 g, 40 = 42 g, so about 1.05 g per bean.
+- 1 level cup = 227 g (about one standard 8 oz bag), so the bulk density is about 0.96 g/ml and a cup holds about 215
+  beans.
+- The tube (v0.2-wip, 96 mm ID, about 1.09 L usable) holds about 1.05 kg: **about 1,000 beans, 2.3 lb, 4–5 cups/bags**.
+  That's more than the earlier 1.8 lb estimate, so the disc takes about 1 kg at full fill and the baffle cone matters.
+
+## Bean calipers (2026-12-02)
+| # | length | diameter (widest) | thinnest |
+|---|---|---|---|
+| 1 (black / licorice) | 15.25 | 9.15 | 8.8 |
+| 2 | 15.47 | 9.2 | |
+| 3 | 15.3 | 9.11 | |
+| 4 | ~15.3 | 8.75 | |
+| 5 | 14.6 | 8.46 | |
+| 6 | 15.7 | 8.8 | |
+| 7 | 16.0 | 9.4 | |
+| 8 | 15.2 | 8.6 | |
+| 9 | 14.8 (dictated "14.88.8") | 8.8 | |
+Range: length 14.6–16.0 (mean 15.3), diameter 8.46–9.4 (mean 8.9).
+Pocket: 17.5 x 10.9 mm rounded slot (largest bean + 1.5 mm) in a 10 mm disc. Two of the smallest beans need 16.9 mm
+side by side or 29 mm end to end, so a pocket can't hold two. A bean can stand on end in the slot (6 mm proud):
+the guard's leading edge is chamfered and flexible to tip it over. Applied in cad/v0.2-wip; clash check clean.
+Nearly cylindrical, so two numbers (length + diameter) are enough from here on.
+- Pocket lead-in (his call, 2026-12-02): a one-sided chamfer on each pocket's leading/approach edge so beans settle in
+  instead of rattling across the opening (as in Engineezy's ball-sorting machine). Jelly beans are heavy for their
+  size, so it should matter less than with ping-pong balls, but it's cheap to add.
+
+## Parts measured (2026-12-02)
+- Acrylic tube: OD 99.9 mm unsqueezed (it flexes oval to about 98.6), wall 2.0, so ID about 95.9. The groove in the
+  deck is OD + 1.2 / ID − 1.2 so it can take the oval.
+- Motor: STEPPERONLINE **17HS16-2004S1** (2 A). Its drawing (photo media/2026-12-02-motor-drawing.jpg): 42 max square
+  (42.2 measured), body 40 max (39.5 measured), boss Ø22 x 2, shaft Ø5 x 23 with a D-flat (4.5 across), M3 holes
+  31 x 31 at 4.5 mm depth, 4-pin 2.54 Harwin connector.
+- Both applied in cad/v0.2-wip; clash check clean (the 40 mm body still clears with the motor top at z 64).
+- Coupler: 14 OD x 25 mm. The motor drops 4 mm (top at z 60) so the coupler clears the deck bearing.
+- USB-C PD trigger board: 23.0 x 11.5 mm, 4.25 mm tall with the socket. The socket sits 0.5 mm in from the board
+  edge, so the back wall is thin at the port (or the board slides in from inside).
+- Treedix break-beam modules (both the same): housing 10.1 W x 20 H x 8.05 D, 13.77 deep including the 5 mm LED
+  dome, with one mounting hole under the LED and a 3-pin JST lead. The domes poke through holes in the chute walls.
+  The beam moved 34 mm down the chute because at 22 mm the modules hit the 40 mm motor. Clash check clean.
+- Speaker (Gikfun 40 mm): OD 39.9, 21 mm deep, no tabs; the front rim's inside is 36. Mount: face-down in a printed
+  40.4 mm pocket behind the honeycomb grille on the back-left face, held by a printed clamp ring with 2 M3 screws.
+- Fairy-string LED bead: a resin blob 9.3 long (along the wire) x 5.5 wide x 4.5 deep, the LED in the middle
+  facing up. Divots: 10.0 x 6.0 x 3.2 deep pockets with 1.8 mm wire channels at each end, the LED facing the
+  diffuser, with about 1.5 mm of white PLA in front. (Wire thickness assumed about 1.5 mm; check.)
+All measurements are in; next is CAD v0.2.
+- His call (2026-12-02): LED pockets are plain 10 x 6 x 3 mm holes, no wire notches (the wires leave from the bead's
+  sides; the bead is hot-glued in from the back). The speaker sits straight on the inside of the honeycomb grille,
+  held by a simple printed ring and/or hot glue, no screws.
+
+## CAD v0.2 (2026-12-02)
+Output: Loose/files/jelly-bean-dispenser/cad/v0.2 (jellybee_v0_2.step, one STL per part, PRINT.md with the parts and
+filament per part, render-hero/inside.png, section-AA/plan-disc diagrams, viewer.html, jellybee.usdz).
+Clash check clean. Changes from v0.1:
+- All measured parts in: jar, slot, tube, beans, motor (40 mm), coupler, PD board, break-beam modules, speaker, LED beads.
+- Jar collar: a separate Silk Gold ring, 1 mm floor + 10 mm deep slot (was 4 mm in wood).
+- Pockets 17.5 x 10.9 with a one-sided 3 mm lead-in chamfer; disc now 88 mm.
+- Guard: 6 mm tall, chamfered leading edge, two legs to the deck (it must not turn).
+- Agitator: the cone is solid now, with 4 ridges and 3 arms just above the guard.
+- Light: a white ring under the tube with 18 plain LED pockets; the figure eight is a white plug plus backing with 20
+  pockets (hot glue).
+- The speaker sits on the grille inside a printed ring; the break-beam domes go through holes in the chute; the
+  USB-C opening is lined up with the PD board's socket; the chute is now black PLA Pure.
+- Still open: test-print the disc, guard and deck with real beans; the dome's real height (the model's dome is a
+  hemisphere, so the jar may be shorter than drawn); the bee wings render as a block (cosmetic).
+
+## Honest status of v0.2 (2026-12-02, after he challenged it)
+v0.2 is a layout and mechanism model: the right sizes in the right places, clash-free. It is **not** a buildable
+design yet. Missing for v0.3:
+1. **How the parts join.** The deck floats inside the shell (no ledge or screws). Nothing ties the plinth, shell and
+   bottom plate together. The chute, guard and collar have no fasteners (only "glue").
+2. **Drive.** The disc bore is round (needs a D-bore or a set-screw hub on the D-shaft). The cone isn't keyed to the
+   disc. There's no thrust face or clearance stack checked (disc on deck, bearing, coupler gap). The shaft length isn't
+   checked against the parts.
+3. **Electronics.** The boards are floating placeholders: no standoffs or clips, no wiring routes or strain relief, no
+   way to open it for service.
+4. **Printability.** Print orientation, overhangs and supports aren't checked. The shell with its window plug, the
+   grille, and the chute's slope need thought. No tolerances or fit clearances per mating pair.
+5. **The real dome height** of the jar, and an assembly order.
+- His call (2026-12-02): go ahead with v0.3 covering all five gaps. The disc grips the round 5 mm rod with an **M3 set
+  screw** in a hub on the disc's underside (an M3 heat-set insert in the hub, radial), not a D-bore. A small flat
+  filed on the rod where the screw lands is optional. The coupler's own set screws grip the rod and the motor's D-flat.
+
+## CAD v0.3 (2026-12-02): the buildable pass
+Output: Loose/files/jelly-bean-dispenser/cad/v0.3 (jellybee_v0_3.step, STLs, PRINT.md with orientation and fits,
+ASSEMBLY.md with the order and service steps, renders, section/plan, viewer.html, usdz). Clash check clean; every part
+is one solid except the shell (its 2 figure-eight islands are held by the white eight printed in the same job).
+- Joining: 6 corner columns in the shell with inserts top and bottom. The deck screws down into them. The gold plinth
+  is now the removable service tray (6 screws up), carrying the motor bracket, main-board standoffs and the PD
+  cradle. The chute has 2 ears screwed into the deck, the collar 3 screws up through the deck, and the guard 2 brass
+  pins.
+- Drive: the motor hangs from a bracket on its face (it was wrongly on posts under it before). Coupler 60.5–85.5.
+  The 625 bearing sits in the deck with a shoulder under the outer race. The disc's thrust boss rides on the inner
+  race, so the bean load goes to the deck. The set-screw hub is on top of the disc, and the cone is keyed over it.
+  The rod is cut to 40 mm.
+- Electronics: one 70 x 50 perfboard (XIAO, TMC2209, buck, amp) on 4 standoffs, and the PD board in a cradle lined up
+  with the USB-C opening.
+- The rim LEDs moved into 18 pockets in the deck under the tube (no separate white ring: the old ring channel cut
+  the deck in two).
+- Not verified: print tolerances, the PLA bearing press, cone-arm supports, wire lengths, torque with a full tube,
+  and real metering. Test-print the deck, disc, cone and guard first.
+
+## CAD v0.4 (2026-12-02): frame, crown, chute, and a bean simulation
+After his review of v0.3 (he couldn't see how the guard was held, asked what the bearing does and what the notches on
+the pockets were, wanted the deck to stand without the shell, and saw a ledge in the chute at the exit hole).
+Output: Loose/files/jelly-bean-dispenser/cad/v0.4 (jellybee_v0_4.step, STLs, PRINT.md with the hardware table,
+ASSEMBLY.md, section/plan, renders, viewer.html, review/ = each part rendered alone, sim/ = bean simulation + README,
+motion-check.json).
+- **Frame:** the tray has 3 posts; the deck screws onto them; the motor hangs under the deck on a hanger (plate + 4
+  pillars). It runs with no shell. The shell is a skin (3 screws from below) that goes on before the deck module.
+- **Crown:** jar collar + tube seat + guard in one gold part, 3 screws from the top. The tube now stands in the crown,
+  12.8 mm above the deck; the deck's LEDs shine up through 18 holes in the crown.
+- **Guard:** 50° each side of the exit (was 24°), square leading edge.
+- **Pockets:** 16.6 x 10.9 (was 17.5), with a 3 mm ramp on the leading end. v0.3's "notches" were that ramp cut 90° wrong.
+- **Exit and chute:** a pocket-shaped slot; a closed duct with straight walls that ends inside the shell; a gold spout
+  on the tray; the dish is 16 mm tall now.
+- **Deck:** 9 mm, flat underneath, holds the whole bearing. The disc sits on the bearing's inner race.
+- **Rest position:** the firmware should stop the disc with the exit midway between two pockets (22.5° past a drop).
+- **Hardware:** 16 inserts; M3 x 10 (13), M3 x 8 (6), M3 x 6 (1); 4 x M2 x 6 for the board. Insert size is assumed
+  (4.0 hole); he wants to confirm insert and screw sizes before printing. His fit rule: +0.1 mm on holes.
+- **Checks:** clash-clean; motion check clean over a full turn; every printed part rendered and looked at.
+- **Simulation (Blender rigid bodies, sim/README.md):** found the narrow guard, the guard chamfer and the long pocket
+  each caused double drops. As it stands: about 1 pocket in 9 gives two beans, in sim. 411 of 412 beans reached the dish.
+- **Wrong in v0.3, found now:** the deck could not be lowered into the shell with the chute attached; the tray needed
+  supports both ways up; the deck's bearing boss needed supports; the chute inserts broke into the disc recess.
+- **Not verified:** print tolerances, insert size, bearing press fit, wiring lengths/connectors, torque with a full
+  tube, light through the crown, real beans.

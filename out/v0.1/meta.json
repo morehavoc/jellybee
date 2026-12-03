@@ -1,0 +1,45 @@
+{
+ "params": {
+  "jar_od": 130.0,
+  "jar_wall": 4.0,
+  "jar_h": 225.0,
+  "jar_knob_r": 12.0,
+  "tube_od": 101.6,
+  "tube_wall": 3.175,
+  "tube_h": 150.0,
+  "bean_l": 16.0,
+  "bean_w": 11.0,
+  "bean_t": 9.5,
+  "base_af": 180.0,
+  "base_h": 95.0,
+  "wall": 3.0,
+  "plinth_af": 196.0,
+  "plinth_h": 10.0,
+  "deck_t": 6.0,
+  "disc_d": 92.0,
+  "disc_t": 10.0,
+  "pockets": 8,
+  "pocket_r": 34.0,
+  "exit_deg": -30.0,
+  "chute_slope": 35.0,
+  "chute_w": 20.0,
+  "motor_w": 42.3,
+  "motor_h": 23.0,
+  "lem_a": 40.0,
+  "lem_ribbon": 5.0
+ },
+ "fill_z": 241.0,
+ "top": 95.0,
+ "beans_r": 47.625,
+ "cone_z": 107.5,
+ "dish": [
+  116.91342951089922,
+  -67.49999999999999
+ ],
+ "exit": [
+  29.444863728670917,
+  -16.999999999999996
+ ],
+ "clashes": [],
+ "tube_capacity_ml": 969
+}

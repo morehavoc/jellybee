@@ -1,0 +1,32 @@
+# jellybee-cad
+
+A parametric CAD model of the Jellybee jelly bean dispenser, a Christmas gift for Danny and Bethany (thread t-770afzny).
+No schedule runs it; it is a design tool.
+
+- `jellybee.py`: build123d model (v0.4; the output folder defaults to `cad/<VERSION>`). Env switches for experiments: `JB_LEADIN`, `JB_GUARD_CHAMFER`, `JB_POCKET_CLR`, `JB_GUARD_HALF`, `JB_DISC_T`. Writes one STL per part, an assembly STEP that opens in Fusion 360, and `meta.json`
+  to `Loose/files/jelly-bean-dispenser/cad/<version>/`. Every size is in `P` at the top. The jar and bean sizes there
+  are estimates until he measures them.
+- `render.py`: Blender (Cycles) renders of an STL set: `blender -b -P render.py -- <stl_dir> <out.png> hero|front|inside|top [W H] [samples]`.
+  The beans are generated in Blender for looks only. The `inside` view hides the shell, jar and tube.
+
+Setup: `uv venv -p 3.12 .venv && uv pip install --python .venv/bin/python build123d`; Blender via `brew install --cask blender`.
+Part-name prefixes set the render colours: `trim_` is brass, `glass_` is glass, `pcb_` are board placeholders.
+
+More outputs:
+- `render.py ... glb|glbmech|usdz`: export the scene (with beans) as GLB (the whole thing or the mechanism only) or
+  USDZ (opens in iPhone Quick Look and AR).
+- `make_viewer.py <dir>`: a self-contained `viewer.html` (model-viewer, with the GLBs embedded because the file server
+  sandboxes HTML and won't let a page fetch the files beside it).
+- `diagrams.py <dir>`: `section-AA.svg` and `plan-disc.svg`, cut from the CAD itself with labelled callouts. Turn them
+  into PNGs with headless Chrome.
+- `ASSEMBLY.md` and `PRINT.md` (orientation, fits, checked vs not) are written by hand per version; update them with the model.
+
+Checks and review (added for v0.4):
+- `motion_check.py [step_deg]`: turns everything on the shaft a full turn against every fixed part; prints overlaps and
+  the smallest gaps; writes `motion-check.json` beside the STLs.
+- `partshots.py`: `blender -b -P partshots.py -- <stl_dir> <out_dir> [part...]`: three plain views of each part, for
+  looking at every part alone before sending anything. `closeup.py`: one large view of one or more STLs.
+- `beansim.py`: `blender -b -P beansim.py -- <stl_dir> <out_dir> [beans] [seconds] [deg_per_s] [seed] [render 0/1] [tag]`:
+  rigid-body bean simulation from the STLs; writes `<tag>.json` (beans per pocket, where each bean ended, beans forced
+  under the guard) and frames when rendering (join with ffmpeg). About 10 minutes for 150 beans x 8 s.
+- Rule from him (2026-12-02): render and look at each part before reporting.

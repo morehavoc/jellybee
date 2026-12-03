@@ -1,0 +1,472 @@
+"""Jellybee v0.4: parametric model of the jelly bean dispenser base (build123d).
+
+Run:  .venv/bin/python jellybee.py [out_dir]
+Writes one STL per part + jellybee_v0_4.step (assembly) + meta.json into out_dir.
+
+All sizes in mm. Jar, tube, beans, motor, coupler, sensors, speaker and LED beads are MEASURED (2026-11-29..12-02).
+
+v0.4 layout (why it differs from v0.3):
+- FRAME: the tray (gold plinth) carries 3 tall posts; the deck screws onto the post tops. The motor hangs from the
+  deck on its own hanger. So tray + deck + mechanism stand and run with no shell. The shell is a skin: it drops
+  over the posts onto the tray (3 screws from below) before the deck module goes in from the top.
+- CROWN: the gold jar collar, the seat for the acrylic tube and the guard over the exit are one part, screwed to the
+  deck from the top. (v0.3's guard stood on two 2.5 mm legs.)
+- CHUTE: a closed duct with straight walls under a slot-shaped exit; it ends inside the shell. A gold spout on the
+  tray carries the bean out to the dish.
+"""
+import math, os, sys, json
+from build123d import *
+
+VERSION = "v0.4"
+OUT = sys.argv[1] if len(sys.argv) > 1 and __name__ == "__main__" else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../files/jelly-bean-dispenser/cad/" + VERSION)
+
+# ---------------- PARAMS ----------------
+P = dict(
+    # glass cloche, MEASURED 2026-11-29: OD ~130, wall ~3, straight inside height 190 to where the dome starts.
+    # Wooden base slot: ID 117.3-117.8, OD 131.5-132.3 -> our slot copies it: 117.5 / 132.0.
+    jar_od=130.0, jar_wall=3.1, jar_straight=190.0, jar_knob_r=12.0, jar_slot_id=117.5, jar_slot_od=132.0, jar_slot_depth=10.0, collar_h=11.0,
+    # clear acrylic tube, holds the beans, rim = max fill. MEASURED: 99.9 OD unsqueezed (flexes to 98.6), wall 2.0
+    tube_od=99.9, tube_wall=2.0, tube_h=165.0,
+    # Jelly Belly, MEASURED (10 beans): length 14.6-16.0 (mean 15.3), dia 8.46-9.4 (mean 8.9); max used
+    bean_l=16.0, bean_w=9.4, bean_t=9.4,
+    # hexagonal base
+    base_af=180.0, base_h=95.0, wall=3.0,
+    plinth_af=196.0, plinth_h=10.0, tray_floor=4.0,
+    deck_t=9.0,              # flat underneath (prints with no support); holds the whole 625 bearing + a shoulder
+    # metering disc
+    disc_d=88.0, disc_t=10.0, pockets=8, pocket_r=34.0,
+    exit_deg=-30.0,          # exit angle (front-right face)
+    # chute
+    chute_slope=35.0, chute_w=22.0,
+    # NEMA 17, 17HS16-2004S1 (measured 39.5 body, 42.2 square; boss 22x2; shaft 5x23 with D-flat; M3 holes 31 sq, 4.5 deep)
+    motor_w=42.3, motor_h=40.0,
+    # lemniscate window on the front face
+    lem_a=40.0, lem_ribbon=5.0,
+    # fairy-string LED bead (measured 9.3 x 5.5 x 4.5): plain pocket, hot-glued from behind
+    led_pocket=(10.0, 6.0, 3.0), lem_leds=20, rim_leds=18,
+    # speaker (measured 39.9 OD x 21 deep, front rim ID 36)
+    spk_d=39.9, spk_h=21.0,
+    guard_h=6.0,
+    dish_h=16.0,
+)
+# ---- fasteners / fits. His rule: +0.1 mm on a hole when something must fit in it. ----
+# HARDWARE TO CONFIRM WITH HIM BEFORE PRINTING: the insert's real OD and length (kit B0G8JLX1HR), and the screw lengths.
+INS_D = 4.0      # heat-set insert hole diameter (typical for a 4.2-4.6 OD knurled M3 insert)
+INS_L = 5.0      # insert length assumed; every insert hole is INS_L + 1.5 deep where there's room
+M3_CLR = 3.4     # M3 clearance hole
+CB_D = 6.2       # counterbore for a 5.5 mm socket head
+CB_L = 3.2
+FIT = 0.1        # his rule
+
+
+def insert_hole(z_face, up=True, extra=1.5):
+    """cylinder to subtract for an M3 heat-set insert: opens at z_face, goes up (into material above) or down"""
+    d = INS_L + extra
+    return Pos(0, 0, z_face if up else z_face - d) * Cylinder(INS_D / 2, d, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+
+def cyl(r, h, z=0.0):
+    return Pos(0, 0, z) * Cylinder(r, h, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+
+def polar(r, deg):
+    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
+
+
+def hexprism(apothem, h, z=0.0):
+    return Pos(0, 0, z) * extrude(RegularPolygon(apothem, 6, major_radius=False, rotation=0), h)
+
+
+def side_profile(pts, half_w):
+    """extrude a (radius, z) polygon sideways by +-half_w; the result lies along +X (rotate it to the exit after)"""
+    return extrude(Plane.XZ * Polygon(*pts, align=None), amount=half_w, both=True)
+
+
+# design switches for simulation experiments (defaults = the design as drawn)
+LEADIN = os.environ.get("JB_LEADIN", "1") == "1"                 # ramp on each pocket's leading end
+GUARD_CHAMFER = os.environ.get("JB_GUARD_CHAMFER", "0") == "1"   # 45 deg chamfer under the guard's leading edge: OFF, it wedged a second bean down into the pocket (sim)
+if "JB_DISC_T" in os.environ: P["disc_t"] = float(os.environ["JB_DISC_T"])
+p = type("P", (), P)
+parts = {}
+
+
+def keep(name, shape):
+    parts[name] = shape
+    return shape
+
+
+H = p.base_h
+TOP = H                           # top of the deck = top of the shell
+DECK_B = TOP - p.deck_t           # deck underside (86)
+apothem = p.base_af / 2
+IN_AP = apothem - p.wall          # inside face of the shell walls (87)
+ex_ang = math.radians(p.exit_deg)
+ux, uy = math.cos(ex_ang), math.sin(ex_ang)
+EXIT = Rot(0, 0, p.exit_deg)
+TAN = math.tan(math.radians(p.chute_slope))
+
+# where things are, by angle (deg): faces at 30, 90 (USB), 150 (speaker + board), 210, 270 (figure eight), 330 (exit)
+POSTS = [polar(92.0, 0), polar(92.0, 120), polar(85.0, 230.7)]        # tray posts -> deck (the third dodges the figure eight)
+BOSS_R = IN_AP / math.cos(math.radians(30)) - 5.8                      # shell bosses in 3 corners
+BOSSES = [polar(BOSS_R, a) for a in (60, 180, 300)]
+HANG_R = 58.5
+HANGERS = [polar(HANG_R, a) for a in (15, 105, 195, 285)]              # motor hanger pillars (45 deg off the exit)
+CROWN_R = 54.65
+CROWN_SCREWS = [polar(CROWN_R, a) for a in (60, 180, 300)]
+LED_R = p.tube_od / 2 - p.tube_wall / 2
+LED_ANGLES = [10 + 20 * k for k in range(p.rim_leds)]
+
+# ---------------- tray (gold plinth): floor + rim, 3 posts, board standoffs, PD cradle, spout ----------------
+# Prints as it stands (flat bottom on the bed, no supports). The shell stands on the rim.
+TRAY_F = p.tray_floor
+CR_Z = p.plinth_h                 # top of the rim; the PD cradle sits at this height
+tray = hexprism(p.plinth_af / 2, p.plinth_h)
+tray = fillet(tray.edges().filter_by(Axis.Z), 6)
+tray -= hexprism(78.0, p.plinth_h, TRAY_F)                # the well: motor and wiring sit in it
+POST_R = 6.5
+for x, y in POSTS:
+    tray += Pos(x, y, 0) * cyl(POST_R, DECK_B, 0)
+_inside = hexprism(IN_AP - 0.5, 60, 0)
+for x, y in POSTS:                # flared foot on each post (stiffer, still clear of the shell wall)
+    tray += (Pos(x, y, TRAY_F) * Cone(POST_R + 5, POST_R, 22, align=(Align.CENTER, Align.CENTER, Align.MIN))) & _inside
+for x, y in POSTS:
+    tray -= Pos(x, y, 0) * insert_hole(DECK_B, up=False)
+for x, y in BOSSES:               # shell screws: M3 x 10 up through the rim, head sunk 5 mm
+    tray -= Pos(x, y, 0) * cyl(M3_CLR / 2, p.plinth_h + 2, -1)
+    tray -= Pos(x, y, 0) * cyl(CB_D / 2, 5.0 + 1, -1)
+# main board: one 70 x 50 perfboard on 4 standoffs, towards the speaker face (150 deg)
+BRD = Rot(0, 0, 150)
+BRD_Z = TRAY_F + 6.5
+for dx in (-23, 23):
+    for dy in (-33, 33):
+        tray += BRD * Pos(50 + dx, dy, 0) * (cyl(3.0, BRD_Z - TRAY_F + 0.5, TRAY_F - 0.5) - cyl(0.8, 8, BRD_Z - 6))
+keep("pcb_main", BRD * Pos(50, 0, BRD_Z) * (Box(50, 70, 1.6, align=(Align.CENTER, Align.CENTER, Align.MIN))
+                                            + Pos(0, 0, 1.6) * Box(44, 62, 12, align=(Align.CENTER, Align.CENTER, Align.MIN))))
+# PD trigger board cradle at the back; its USB-C lines up with the opening in the shell
+PD_Y = IN_AP - 11.5 - 0.6
+cradle = Pos(0, PD_Y, TRAY_F - 0.5) * Box(17, 23.4, CR_Z + 5.4 - TRAY_F + 0.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+cradle -= Pos(0, PD_Y, CR_Z + 4) * Box(11.5 + 0.4, 27, 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN))     # board slot
+cradle -= Pos(0, PD_Y, CR_Z + 2) * Box(8, 27, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))               # under-board parts
+tray += cradle
+keep("pcb_pd_trigger", Pos(0, PD_Y + 0.3, CR_Z + 4) * (Box(11.5, 23.0, 1.6, align=(Align.CENTER, Align.CENTER, Align.MIN))
+                                                     + Pos(0, 23.0 / 2 - 3.6, 1.6) * Box(9.0, 7.3, 3.2, align=(Align.CENTER, Align.CENTER, Align.MIN))))
+
+# ---------------- bean path geometry (radius r along the exit direction, height z) ----------------
+# The exit is a slot the shape of a pocket (+2 mm), not a round hole. The chute's throat has the same straight walls.
+POCKET_CLR = float(os.environ.get("JB_POCKET_CLR", "0.6"))     # pocket length = longest bean + this. 1.5 let two small beans stand side by side (sim: twice the doubles)
+POCKET_L, POCKET_W = p.bean_l + POCKET_CLR, p.bean_w + 1.5          # 17.5 (tangential) x 10.9 (radial)
+EXIT_L, EXIT_W = POCKET_L + 2.0, POCKET_W + 2.0             # 19.5 x 12.9
+TH_IN, TH_OUT = p.pocket_r - EXIT_W / 2 - 1.05, 42.0         # throat cavity, r 26.5 .. 42
+FLOOR_Z0 = DECK_B - 6.0                                      # chute floor starts 6 mm under the deck at the inner wall
+
+
+def floor_z(r):
+    return FLOOR_Z0 - (r - TH_IN) * TAN
+
+
+def roof_z(r):
+    return DECK_B - (r - TH_OUT) * TAN
+
+
+CH_END = IN_AP - 1.0                                         # the chute stops 1 mm inside the shell wall
+WALL_V = 2.0 / math.cos(math.radians(p.chute_slope))         # a 2 mm wall, measured vertically
+SP_IN, SP_OUT = apothem + 0.3, p.plinth_af / 2 + 8.0         # spout: from just outside the shell to 8 mm past the plinth
+
+
+def spout_floor(r):
+    return floor_z(r) - 1.0                                  # 1 mm step down from the chute so a bean can't catch
+
+
+sp_tip = spout_floor(SP_OUT)
+spout = side_profile([(SP_IN, CR_Z - 0.5), (p.plinth_af / 2, CR_Z - 0.5), (p.plinth_af / 2, sp_tip - 2 - 8), (SP_OUT, sp_tip - 2),
+                      (SP_OUT, sp_tip + 9), (SP_IN, spout_floor(SP_IN) + 9)], p.chute_w / 2 + 2)
+spout -= side_profile([(SP_IN - 1, spout_floor(SP_IN - 1)), (SP_OUT + 1, spout_floor(SP_OUT + 1)), (SP_OUT + 1, 80), (SP_IN - 1, 80)], p.chute_w / 2)
+tray += EXIT * spout
+keep("trim_plinth", tray)
+
+# ---------------- shell: a skin (no structure) ----------------
+shell = Pos(0, 0, p.plinth_h) * (extrude(RegularPolygon(apothem, 6, major_radius=False, rotation=0), H - p.plinth_h)
+                                 - extrude(RegularPolygon(IN_AP, 6, major_radius=False, rotation=0), H - p.plinth_h))
+# front face (normal -Y) lemniscate window: a ribbon cut through the wall, filled by the white eight
+lem_pts = []
+for i in range(240):
+    t = 2 * math.pi * i / 240
+    d = 1 + math.sin(t) ** 2
+    lem_pts.append((p.lem_a * math.cos(t) / d, p.lem_a * math.sin(t) * math.cos(t) / d))
+lem_z = p.plinth_h + (H - p.plinth_h) * 0.48
+win = Part()
+for x, y in lem_pts[::2]:
+    win += Pos(x, -apothem, lem_z + y) * Rot(90, 0, 0) * Cylinder(p.lem_ribbon / 2, 3 * p.wall)
+shell = shell - win
+lem = win & (Pos(0, -apothem + p.wall / 2, 0) * Box(200, p.wall, 300))
+BACK = 5.0     # backing ribbon behind the wall
+back = Part()
+for x, y in lem_pts[::3]:
+    back += Pos(x, -apothem + p.wall + BACK / 2, lem_z + y) * Rot(90, 0, 0) * Cylinder(p.lem_ribbon / 2 + 2.5, BACK)
+lem += back
+_lx, _ly, _lz = p.led_pocket
+for k in range(p.lem_leds):
+    i = int(len(lem_pts) * (k + 0.5) / p.lem_leds) % len(lem_pts)
+    (x0, y0), (x1, y1) = lem_pts[i - 1], lem_pts[(i + 1) % len(lem_pts)]
+    tang = math.degrees(math.atan2(y1 - y0, x1 - x0))
+    x, y = lem_pts[i]
+    lem -= Pos(x, -apothem + p.wall + BACK, lem_z + y) * Rot(0, -tang, 0) * Box(_lx, 2 * _lz, _ly)   # 3 mm deep into the back
+keep("diffuser_lemniscate", lem)
+
+# speaker grille (his call 2026-12-02): a hexagon made of little hexagons, on the back-left face (normal 150 deg).
+# 37 holes (3 rings round a centre), 4.4 mm across flats on a 5.6 mm pitch (1.2 mm webs): 33.5 x 38.7 mm overall,
+# inside the 40 mm speaker. Each hole stands on a point, so its top is a peak and prints with no bridge.
+GR_N, GR_PITCH, GR_AF = 3, 5.6, 4.4
+grille = Part()
+for q in range(-GR_N, GR_N + 1):
+    for r in range(-GR_N, GR_N + 1):
+        if abs(q + r) > GR_N:
+            continue
+        gx = GR_PITCH * (q + r / 2)
+        gz = lem_z + GR_PITCH * math.sqrt(3) / 2 * r
+        grille += Pos(gx, -apothem, gz) * Rot(90, 0, 0) * extrude(RegularPolygon(GR_AF / 2, 6, major_radius=False, rotation=30), 3 * p.wall, both=True)
+shell = shell - grille.rotate(Axis.Z, 240)   # front (-90) -> back-left (150)
+_spk = Pos(0, -apothem + p.wall + p.spk_h / 2, lem_z) * Rot(90, 0, 0) * Cylinder(p.spk_d / 2, p.spk_h)
+_ring = Pos(0, -apothem + p.wall + 5, lem_z) * Rot(90, 0, 0) * (Cylinder(p.spk_d / 2 + 3, 10) - Cylinder(p.spk_d / 2 + 0.3, 10))
+_ring += Pos(0, -apothem + p.wall + 11, lem_z) * Rot(90, 0, 0) * (Cylinder(p.spk_d / 2 + 3, 2) - Cylinder(p.spk_d / 2 - 4, 2))   # lip over the back edge
+keep("speaker", _spk.rotate(Axis.Z, 240))
+keep("speaker_ring", _ring.rotate(Axis.Z, 240))
+# USB-C opening on the back face
+shell -= Pos(0, apothem, CR_Z + 4 + 1.6 + 1.6) * Box(12.5, 3 * p.wall + 2, 7.0)
+# window for the bean on the exit face: a closed opening, the chute stays inside
+WIN_Z0, WIN_Z1 = floor_z(apothem) - 3.0, roof_z(IN_AP) + 1.0
+shell -= EXIT * Pos(apothem - p.wall / 2, 0, (WIN_Z0 + WIN_Z1) / 2) * Box(3 * p.wall, p.chute_w + 1.0, WIN_Z1 - WIN_Z0)
+# 3 corner bosses at the bottom take the tray screws (inserts from below). They start on the bed: no support.
+for x, y in BOSSES:
+    b = Pos(x, y, 0) * cyl(5.2, 10.0, p.plinth_h) - Pos(x, y, 0) * insert_hole(p.plinth_h, up=True)
+    shell += b
+keep("shell", shell)
+
+# ---------------- deck: a flat 9 mm plate ----------------
+deck = hexprism(IN_AP - 0.3, p.deck_t, DECK_B)
+REC = 1.5                                                    # disc recess depth
+REC_R = p.disc_d / 2 + 0.8
+BRG_TOP = TOP - REC                                          # bearing top = recess floor (93.5)
+deck -= cyl(REC_R, REC + 1, TOP - REC)
+BRG_Z = BRG_TOP - 4.5                                        # the bearing stands 0.5 mm proud of the recess floor and carries the disc
+deck -= cyl(8.0 + FIT / 2, 5.0 + 0.01, BRG_Z)                # 625 seat: 16.1 bore (his +0.1 rule), light press
+deck -= cyl(5.5, 40, DECK_B - 20)                            # rod hole under the bearing: only the outer race sits on the shoulder
+deck -= EXIT * Pos(p.pocket_r, 0, DECK_B - 1) * Rot(0, 0, 90) * extrude(SlotCenterToCenter(EXIT_L - EXIT_W, EXIT_W), p.deck_t + 2)
+for x, y in POSTS + HANGERS:                                 # M3 x 10 down into the posts and the hanger, heads sunk
+    deck -= Pos(x, y, 0) * cyl(M3_CLR / 2, p.deck_t + 2, DECK_B - 1)
+    deck -= Pos(x, y, 0) * cyl(CB_D / 2, CB_L + 1, TOP - CB_L)
+for x, y in CROWN_SCREWS:                                    # inserts in the top face for the crown
+    deck -= Pos(x, y, 0) * insert_hole(TOP, up=False)
+# 18 fairy-LED pockets from underneath (10 x 6, 6 deep for a 4.5 mm bead) with a 5 mm light hole up to the crown
+for a in LED_ANGLES:
+    deck -= Rot(0, 0, a) * Pos(LED_R, 0, DECK_B - 0.01) * Box(_ly, _lx, 6.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    deck -= Rot(0, 0, a) * Pos(LED_R, 0, 0) * cyl(2.5, p.deck_t + 2, DECK_B - 1)
+keep("deck", deck)
+
+# ---------------- metering disc ----------------
+# Turns CLOCKWISE seen from above, so a pocket reaches the exit from its +angle side.
+DISC_Z = BRG_TOP + 0.5          # the disc floats 0.5 mm above the recess floor, sitting on the bearing's inner race
+disc = cyl(p.disc_d / 2, p.disc_t, DISC_Z)
+for k in range(p.pockets):
+    a = 360.0 * k / p.pockets
+    disc -= Rot(0, 0, a) * Pos(p.pocket_r, 0, DISC_Z - 1) * Rot(0, 0, 90) * extrude(SlotCenterToCenter(POCKET_L - POCKET_W, POCKET_W), p.disc_t + 2)
+    # lead-in (his call): the pocket's LEADING end (the end that meets a bean first) ramps down 3 mm at 45 deg.
+    # It follows the pocket's own rounded outline, so nothing is cut outside the pocket's width.
+    zt = DISC_Z + p.disc_t
+    lo = Rot(0, 0, a) * Pos(p.pocket_r, 0, zt - 3.0) * Rot(0, 0, 90) * SlotCenterToCenter(POCKET_L - POCKET_W, POCKET_W)
+    hi = Rot(0, 0, a) * Pos(p.pocket_r, -1.5, zt + 0.01) * Rot(0, 0, 90) * SlotCenterToCenter(POCKET_L - POCKET_W + 3.0, POCKET_W)
+    if LEADIN:
+        disc -= loft([lo.face(), hi.face()])
+# set-screw hub on top
+disc -= cyl(9.0, 0.4, DISC_Z - 0.01) - cyl(4.2, 1, DISC_Z - 0.5)   # relief ring: the flat underside touches only the inner race (prints flat on the bed)
+HUB_Z, HUB_H, HUB_R = DISC_Z + p.disc_t, 12.0, 7.0
+SET_Z = HUB_Z + 8.5             # the set screw sits above the crown's inner wall, so a hex key reaches it with the crown on
+disc += Pos(0, 0, HUB_Z) * (Cylinder(HUB_R, HUB_H, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.0, 0, 0) * Box(12, 20, 40))   # flat at x = 5 keys the cone
+disc -= cyl(2.5 + FIT / 2, p.disc_t + HUB_H + 3, DISC_Z - 1.5)       # 5.1 bore for the 5 mm rod (his +0.1 rule)
+disc -= Pos(0, 2.0, SET_Z) * Rot(-90, 0, 0) * Cylinder(INS_D / 2, HUB_R, align=(Align.CENTER, Align.CENTER, Align.MIN))   # radial insert
+# REST position: the exit sits midway between two pockets (each overlaps the slot by only ~5 mm, too small for a bean).
+# Firmware: after the beam sees the last bean, turn on 22.5 deg and stop there.
+REST = Rot(0, 0, p.exit_deg + 22.5)
+keep("disc", REST * disc)
+
+# ---------------- cone: carries the pile, stirs it ----------------
+cone_z = HUB_Z
+GUARD_Z = DISC_Z + p.disc_t + 0.8                           # underside of the guard, 0.8 above the disc
+GUARD_TOP = GUARD_Z + p.guard_h
+cone = Pos(0, 0, cone_z) * Cone(23, 4, 34, align=(Align.CENTER, Align.CENTER, Align.MIN))
+for k in range(4):              # 4 ridges up the cone (break arches)
+    cone += Rot(0, 0, 90 * k + 22.5) * Pos(13.5 + 1.0, 0, cone_z + 17) * Rot(0, -math.degrees(math.atan2(19, 34)), 0) * Box(2.4, 2.4, 36)
+ARM_Z = GUARD_TOP + 1.5         # 3 sweep arms just above the guard, swept back 20 deg: they clear beans off the guard's top
+for k in range(3):
+    cone += Rot(0, 0, 120 * k) * Pos(0, 0, ARM_Z) * Rot(0, 0, -20) * Pos(16 + 13, 0, 0) * Box(26, 3, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))
+cone -= Pos(0, 0, cone_z - 0.01) * (Cylinder(HUB_R + 0.2, HUB_H + 0.4, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, 0) * Box(12, 20, 40))
+cone -= cyl(0.85, 16, cone_z + 34 - 15)                     # 1/16 in brass wire, glued
+keep("cone", REST * cone)
+
+# ---------------- crown: jar collar + tube seat + guard, one gold part ----------------
+JB = TOP + p.collar_h - p.jar_slot_depth                    # the jar rim sits here (1 mm above the deck)
+CROWN_TOP = GUARD_TOP                                       # inner land: level with the top of the guard
+TUBE_Z = CROWN_TOP - 3.0                                    # the tube stands in a 3 mm groove
+SLOT_IN, SLOT_OUT = p.jar_slot_id / 2, p.jar_slot_od / 2
+crown = cyl(SLOT_OUT + 9, p.collar_h, TOP) - cyl(REC_R, p.collar_h + 1, TOP - 0.5)           # outer collar ring
+crown += cyl(SLOT_IN, CROWN_TOP - TOP, TOP) - cyl(REC_R, CROWN_TOP - TOP + 1, TOP - 0.5)     # inner land, taller
+crown -= cyl(SLOT_OUT, 40, JB) - cyl(SLOT_IN, 40, JB)                                         # jar slot
+crown -= cyl(p.tube_od / 2 + 0.6, 10, TUBE_Z) - cyl(p.tube_od / 2 - p.tube_wall - 0.6, 10, TUBE_Z)   # tube groove
+# funnel the top of the inner wall so no bean can sit on it
+crown -= Pos(0, 0, CROWN_TOP - 2.0) * (Cone(REC_R, REC_R + 2.0, 2.01, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+# guard: a sector over the exit, part of the crown. Its root runs under the tube into the body of the crown.
+# How wide: a pocket (+-14.7 deg) must be fully covered before its leading end reaches the exit slot (+-16.4 deg), and
+# stay covered until its trailing end has left the slot. Otherwise the pile pours through the pocket into the exit
+# (the v0.3 guard, +-24 deg, did exactly that in simulation: two beans from half the pockets). So: >= 46 deg each side.
+G_HALF = math.radians(float(os.environ.get("JB_GUARD_HALF", "50")))
+G_IN = p.pocket_r - POCKET_W / 2 - 3.2                      # 25.35: just outside the cone's foot (r 23)
+guard = cyl(REC_R + 1.0, p.guard_h, GUARD_Z) - cyl(G_IN, p.guard_h + 1, GUARD_Z - 0.5)
+wedge = extrude(Polygon((0, 0), (80 * math.cos(ex_ang - G_HALF), 80 * math.sin(ex_ang - G_HALF)),
+                        (80 * math.cos(ex_ang + G_HALF), 80 * math.sin(ex_ang + G_HALF)), align=None), 400)
+guard = guard & wedge
+# chamfer the leading (upstream, +angle) bottom edge so a bean standing on end is tipped over, not sheared
+if GUARD_CHAMFER:
+    guard -= Pos(0, 0, GUARD_Z) * Rot(0, 0, math.degrees(ex_ang + G_HALF)) * Pos(36, 0, 0) * Rot(45, 0, 0) * Box(30, 6.4, 6.4)
+crown += guard
+for a in LED_ANGLES:                                        # light holes from the deck's LEDs up to the tube's edge
+    crown -= Rot(0, 0, a) * Pos(LED_R, 0, 0) * cyl(2.5, TUBE_Z - TOP + 2, TOP - 1)
+for x, y in CROWN_SCREWS:                                   # 3 x M3 x 10 from the top, heads sunk deep
+    crown -= Pos(x, y, 0) * cyl(M3_CLR / 2, 40, TOP - 1)
+    crown -= Pos(x, y, 0) * cyl(CB_D / 2, 40, TOP + 5.8)
+keep("trim_crown", crown)
+
+# ---------------- chute: closed duct, straight walls, single flange ----------------
+HW = p.chute_w / 2
+ch_out = side_profile([(TH_IN - 2, DECK_B), (TH_IN - 2, FLOOR_Z0 - WALL_V - 1.4), (CH_END, floor_z(CH_END) - WALL_V),
+                       (CH_END, roof_z(CH_END) + WALL_V), (TH_OUT + WALL_V / TAN, DECK_B)], HW + 2)
+ch_in = side_profile([(TH_IN, DECK_B + 1), (TH_IN, FLOOR_Z0), (CH_END + 1, floor_z(CH_END + 1)),
+                      (CH_END + 1, roof_z(CH_END + 1)), (TH_OUT, DECK_B), (TH_OUT, DECK_B + 1)], HW)
+chute = ch_out - ch_in
+# one flange on the +side only (so the chute prints on its other side with nothing hanging): 2 x M3 x 8 up into the deck
+CHUTE_SCREWS_L = [(30.0, HW + 2 + 4.5), (41.0, HW + 2 + 4.5)]
+fl = Pos((TH_IN - 2 + 45.5) / 2, HW + 2 + 4.5 - 0.5, DECK_B - 3) * Box(45.5 - TH_IN + 2, 10.0, 3.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+for r_, l_ in CHUTE_SCREWS_L:
+    fl -= Pos(r_, l_, 0) * cyl(M3_CLR / 2, 6, DECK_B - 4)
+chute += fl
+chute = EXIT * chute
+CHUTE_SCREWS = [(r_ * ux - l_ * uy, r_ * uy + l_ * ux) for r_, l_ in CHUTE_SCREWS_L]
+for x, y in CHUTE_SCREWS:
+    parts["deck"] = parts["deck"] - Pos(x, y, 0) * insert_hole(DECK_B, up=True, extra=1.0)
+# break-beam pair across the duct. Treedix modules MEASURED: 10.1 x 20 x 8.05 housing, 13.77 incl. the 5 mm LED dome
+BB_R = 64.0
+BB_Z = (floor_z(BB_R) + roof_z(BB_R)) / 2
+_mod = Pos(0, HW + 5.7 + 8.05 / 2, 0) * Box(10.1, 8.05, 20) + Pos(0, HW + 5.7 / 2, 0) * Rot(90, 0, 0) * Cylinder(2.5, 5.7)
+bb = EXIT * Pos(BB_R, 0, BB_Z)
+keep("sensor_beam", bb * (_mod + Rot(0, 0, 180) * _mod))
+chute -= bb * Rot(90, 0, 0) * Cylinder(2.5 + 0.3, p.chute_w + 10)
+keep("chute", chute)
+c0 = Vector(p.pocket_r * ux, p.pocket_r * uy, floor_z(p.pocket_r))
+
+# honey-pot dish under the spout
+dish_r = p.plinth_af / 2 + 4 + 34
+dish_c = Vector(dish_r * ux, dish_r * uy, 0)
+dish = Pos(dish_c) * (cyl(34, p.dish_h) - cyl(30, 30, 4))
+dish = fillet(dish.edges().group_by(Axis.Z)[-1], 1.5)
+keep("trim_dish", dish)
+
+# ---------------- drive stack ----------------
+# z: motor 8..48 hangs under the hanger plate 48..52 | coupler 58.5..83.5 (12.5 mm of motor shaft, 12 mm of rod) |
+# deck 86..95 | 625 bearing 89..94 on a 3 mm shoulder | disc 94..104 (sits on the inner race) |
+# hub 104..116, set screw at 112.5 | rod 71.5..115.5 = cut one 100 mm rod to 44 mm.
+m_top = 48.0
+MOT = Rot(0, 0, p.exit_deg)       # motor square turned so its diagonals point at the hanger pillars (15, 105, ...)
+keep("motor", MOT * (Pos(0, 0, m_top - p.motor_h) * Box(p.motor_w, p.motor_w, p.motor_h, align=(Align.CENTER, Align.CENTER, Align.MIN))
+                     + cyl(11, 2, m_top) + cyl(2.5, 23, m_top)))
+keep("coupler", cyl(7.0, 25.0, m_top + 10.5))
+ROD_Z0, ROD_L = m_top + 23.5, 44.0
+keep("shaft", cyl(2.5, ROD_L, ROD_Z0))
+keep("bearing_625", cyl(8, 5, BRG_Z) - cyl(2.5, 6, BRG_Z - 0.5))
+# motor hanger: a plate on the motor's face (4 x M3 x 8 into the motor) with 4 pillars UP to the deck.
+# Prints plate-down with no supports. Deck screws (M3 x 10, from the top, under the crown) go into inserts in the pillar tops.
+PL_T = 4.0
+hang = Pos(0, 0, m_top) * Box(46, 46, PL_T, align=(Align.CENTER, Align.CENTER, Align.MIN))
+for k in range(4):
+    hang += Rot(0, 0, 45 + 90 * k) * Pos(HANG_R / 2, 0, m_top) * Box(HANG_R, 13, PL_T, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    hang += Rot(0, 0, 45 + 90 * k) * Pos(HANG_R, 0, 0) * cyl(6.5, PL_T, m_top)
+hang -= cyl(11.0 + 0.3, PL_T + 2, m_top - 1)                 # 22 mm boss
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        hang -= Pos(sx * 15.5, sy * 15.5, 0) * cyl(M3_CLR / 2, PL_T + 2, m_top - 1)
+for k in range(4):
+    hang += Rot(0, 0, 45 + 90 * k) * Pos(HANG_R, 0, 0) * (cyl(5.5, DECK_B - m_top, m_top))
+hang = MOT * hang
+for x, y in HANGERS:
+    hang -= Pos(x, y, 0) * insert_hole(DECK_B, up=False)
+keep("motor_mount", hang)
+
+# ---------------- glass ----------------
+t_in = p.tube_od / 2 - p.tube_wall
+keep("glass_tube", cyl(p.tube_od / 2, p.tube_h, TUBE_Z) - cyl(t_in, p.tube_h + 2, TUBE_Z - 1))
+jr = p.jar_od / 2
+straight = p.jar_straight
+jar_o = Pos(0, 0, JB) * (Cylinder(jr, straight, align=(Align.CENTER, Align.CENTER, Align.MIN)) + Pos(0, 0, straight) * Sphere(jr))
+jar_i = Pos(0, 0, JB - 0.5) * (Cylinder(jr - p.jar_wall, straight, align=(Align.CENTER, Align.CENTER, Align.MIN)) + Pos(0, 0, straight) * Sphere(jr - p.jar_wall))
+jar = (jar_o - jar_i) & Pos(0, 0, JB) * Box(400, 400, 400, align=(Align.CENTER, Align.CENTER, Align.MIN))
+jar += Pos(0, 0, JB + straight + jr + p.jar_knob_r - 3) * Sphere(p.jar_knob_r)
+keep("glass_jar", jar)
+
+# ---------------- bee on a brass wire (fill mark) ----------------
+fill_z = TUBE_Z + p.tube_h
+wire_top = fill_z + 16
+keep("trim_wire", cyl(0.8, wire_top - cone_z - 30, cone_z + 30))
+BZ = wire_top + 8
+bee = Pos(0, 0, BZ) * scale(Sphere(8), (1.5, 1, 1))
+head = Pos(-13, 0, BZ + 1) * Sphere(5.5)
+keep("bee_body", bee)
+keep("bee_stripes", (Pos(0, 0, BZ) * ((Pos(-3, 0, 0) * Rot(0, 90, 0) * Cylinder(8.3, 2.6)) + (Pos(3.5, 0, 0) * Rot(0, 90, 0) * Cylinder(7.9, 2.6))
+                     + (Pos(9, 0, 0) * Rot(0, 90, 0) * Cylinder(6.0, 2.2))) & Pos(0, 0, BZ) * scale(Sphere(8.4), (1.5, 1.05, 1.05))) + head)
+wing = scale(Sphere(7), (1.0, 0.55, 0.12))
+keep("bee_wings", Pos(1, 0, BZ + 8) * (Pos(0, 6, 0) * Rot(25, 0, 15) * wing + Pos(0, -6, 0) * Rot(-25, 0, -15) * wing))
+
+# pairs that touch or nest on purpose (a fit, not a clash)
+SKIP = {frozenset(x) for x in [
+    ("shaft", "disc"), ("shaft", "coupler"), ("shaft", "bearing_625"), ("bearing_625", "deck"), ("coupler", "motor"), ("shaft", "motor"),
+    ("motor_mount", "motor"), ("pcb_main", "trim_plinth"), ("pcb_pd_trigger", "trim_plinth"), ("shaft", "cone"), ("bearing_625", "disc"),
+    ("diffuser_lemniscate", "shell"), ("cone", "disc"), ("trim_wire", "cone"), ("bee_body", "bee_stripes"), ("bee_body", "bee_wings"),
+    ("bee_stripes", "bee_wings"), ("trim_wire", "bee_body"), ("speaker_ring", "speaker"), ("speaker_ring", "shell"), ("speaker", "shell"),
+    ("sensor_beam", "chute")]}
+ROTATING = ["disc", "cone", "shaft", "coupler", "trim_wire", "bee_body", "bee_stripes", "bee_wings"]
+
+
+def clash_check(vol_min=0.5):
+    names = list(parts)
+    out = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if frozenset((a, b)) in SKIP:
+                continue
+            ba, bb_ = parts[a].bounding_box(), parts[b].bounding_box()
+            if ba.min.X > bb_.max.X or bb_.min.X > ba.max.X or ba.min.Y > bb_.max.Y or bb_.min.Y > ba.max.Y or ba.min.Z > bb_.max.Z or bb_.min.Z > ba.max.Z:
+                continue
+            v = (parts[a] & parts[b]).volume
+            if v > vol_min:
+                out.append((a, b, round(v, 1)))
+    return out
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    clashes = clash_check()
+    print("CLASHES:", clashes if clashes else "none")
+    solids = {n: len(s.solids()) for n, s in parts.items()}
+    print("SOLIDS (should be 1 each):", {n: c for n, c in solids.items() if c != 1} or "all single")
+    for n, s in parts.items():
+        export_stl(s, os.path.join(OUT, f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)
+        s.label = n
+    export_step(Compound(label="jellybee_" + VERSION.replace(".", "_"), children=list(parts.values())),
+                os.path.join(OUT, "jellybee_" + VERSION.replace(".", "_") + ".step"))
+    vols = {n: round(s.volume / 1000, 1) for n, s in parts.items()}
+    meta = dict(version=VERSION, params=P, fill_z=fill_z, top=TOP, beans_r=t_in, cone_z=cone_z, dish=[dish_c.X, dish_c.Y], exit=[c0.X, c0.Y],
+                clashes=clashes, solids=solids, volume_cm3=vols, tube_z=TUBE_Z, guard_z=GUARD_Z, guard_half_deg=math.degrees(G_HALF), pocket=[POCKET_L, POCKET_W], leadin=LEADIN, guard_chamfer=GUARD_CHAMFER, disc_z=DISC_Z, rod_len=ROD_L,
+                tube_capacity_ml=round(math.pi * t_in ** 2 * (p.tube_h - 3) / 1000))
+    json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), indent=1)
+    print(json.dumps({k: v for k, v in meta.items() if k != "params"}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

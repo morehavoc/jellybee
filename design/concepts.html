@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Jelly bean dispenser concepts</title>
+<style>
+body{margin:0;background:#16141a;color:#eee;font-family:-apple-system,Helvetica,sans-serif}
+h1{font-weight:600;font-size:26px;margin:24px 32px 4px}
+p.sub{margin:0 32px 16px;color:#aaa;font-size:14px}
+.row{display:flex;gap:18px;padding:0 24px 24px}
+.card{flex:1;background:#1f1c24;border-radius:14px;padding:14px 16px}
+.card h2{font-size:18px;margin:4px 0 2px}
+.card .tag{color:#c9a45c;font-size:13px;margin-bottom:6px}
+.card ul{font-size:13px;line-height:1.45;padding-left:18px;color:#ccc;margin:8px 0 0}
+svg{display:block;margin:0 auto}
+</style></head><body>
+<h1>Jelly bean dispenser: three looks</h1>
+<p class="sub">All three share the same guts: bell jar hopper on top, funnel floor, pocket disc, high-torque stepper, break-beam counter, XIAO ESP32-C6 hidden in the base.</p>
+<div class="row">
+
+<div class="card"><h2>A. Apothecary</h2><div class="tag">Walnut, brass, warm glow</div>
+<svg width="300" height="380" viewBox="0 0 300 380">
+ <defs>
+  <radialGradient id="glowA" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="walnut" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6b4226"/><stop offset="1" stop-color="#3b2314"/></linearGradient>
+  <linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#8a6a2a"/><stop offset=".5" stop-color="#e8c66a"/><stop offset="1" stop-color="#8a6a2a"/></linearGradient>
+ </defs>
+ <!-- jar -->
+ <path d="M90 200 L90 110 Q90 50 150 45 Q210 50 210 110 L210 200 Z" fill="url(#glowA)" stroke="#e6e6f0" stroke-opacity=".7" stroke-width="2"/>
+ <circle cx="150" cy="38" r="9" fill="#e6e6f0" fill-opacity=".6"/>
+ <g>
+  <ellipse cx="110" cy="190" rx="9" ry="6" fill="#e33"/><ellipse cx="128" cy="186" rx="9" ry="6" fill="#f9c22e"/><ellipse cx="146" cy="191" rx="9" ry="6" fill="#4caf50"/><ellipse cx="164" cy="186" rx="9" ry="6" fill="#9c27b0"/><ellipse cx="182" cy="191" rx="9" ry="6" fill="#ff8a00"/><ellipse cx="198" cy="186" rx="8" ry="6" fill="#fff"/>
+  <ellipse cx="118" cy="176" rx="9" ry="6" fill="#2196f3"/><ellipse cx="136" cy="173" rx="9" ry="6" fill="#e91e63"/><ellipse cx="155" cy="176" rx="9" ry="6" fill="#ffeb3b"/><ellipse cx="174" cy="172" rx="9" ry="6" fill="#795548"/><ellipse cx="190" cy="176" rx="9" ry="6" fill="#00bcd4"/>
+  <ellipse cx="127" cy="161" rx="9" ry="6" fill="#8bc34a"/><ellipse cx="146" cy="158" rx="9" ry="6" fill="#f44336"/><ellipse cx="165" cy="161" rx="9" ry="6" fill="#ff9800"/><ellipse cx="182" cy="158" rx="8" ry="6" fill="#673ab7"/>
+ </g>
+ <!-- brass collar with hidden LED -->
+ <rect x="82" y="200" width="136" height="10" rx="3" fill="url(#brass)"/>
+ <!-- plinth -->
+ <path d="M70 210 H230 L240 300 H60 Z" fill="url(#walnut)"/>
+ <rect x="50" y="300" width="200" height="16" rx="4" fill="#2e1b10"/>
+ <!-- plaque -->
+ <rect x="110" y="250" width="80" height="22" rx="3" fill="url(#brass)"/>
+ <text x="150" y="265" font-size="9" text-anchor="middle" fill="#3b2314" font-family="Georgia">D &amp; B · REWARDS</text>
+ <!-- chute and dish -->
+ <path d="M228 240 L262 268 L262 278 L228 252 Z" fill="url(#brass)"/>
+ <ellipse cx="262" cy="330" rx="30" ry="8" fill="url(#brass)"/>
+ <path d="M232 330 Q262 352 292 330" fill="#8a6a2a"/>
+ <ellipse cx="262" cy="327" rx="22" ry="4" fill="#ffcf7a" opacity=".5"/>
+ <ellipse cx="255" cy="326" rx="6" ry="4" fill="#e33"/><ellipse cx="268" cy="327" rx="6" ry="4" fill="#4caf50"/>
+</svg>
+<ul><li>Turned walnut (or wood-fill PLA) plinth, brass collar the jar sits in</li><li>Warm LED ring hidden in the collar lights the beans from below</li><li>Brass chute into a small brass dish with its own glow</li><li>Engraved plaque; lift the jar to refill</li></ul></div>
+
+<div class="card"><h2>B. Clockwork</h2><div class="tag">Visible gears, Victorian machine</div>
+<svg width="300" height="380" viewBox="0 0 300 380">
+ <defs>
+  <radialGradient id="glowB" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#ffb347" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <linearGradient id="iron" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset="1" stop-color="#18181c"/></linearGradient>
+ </defs>
+ <path d="M95 170 L95 90 Q95 35 150 30 Q205 35 205 90 L205 170 Z" fill="url(#glowB)" stroke="#e6e6f0" stroke-opacity=".7" stroke-width="2"/>
+ <circle cx="150" cy="23" r="8" fill="#e6e6f0" fill-opacity=".6"/>
+ <g><ellipse cx="115" cy="160" rx="9" ry="6" fill="#e33"/><ellipse cx="133" cy="157" rx="9" ry="6" fill="#f9c22e"/><ellipse cx="151" cy="161" rx="9" ry="6" fill="#4caf50"/><ellipse cx="169" cy="157" rx="9" ry="6" fill="#9c27b0"/><ellipse cx="187" cy="161" rx="9" ry="6" fill="#ff8a00"/><ellipse cx="124" cy="146" rx="9" ry="6" fill="#2196f3"/><ellipse cx="143" cy="143" rx="9" ry="6" fill="#e91e63"/><ellipse cx="162" cy="146" rx="9" ry="6" fill="#ffeb3b"/><ellipse cx="180" cy="143" rx="9" ry="6" fill="#00bcd4"/></g>
+ <rect x="85" y="170" width="130" height="10" rx="3" fill="#b08d3c"/>
+ <path d="M75 180 H225 V310 H75 Z" fill="url(#iron)"/>
+ <!-- window -->
+ <circle cx="150" cy="240" r="48" fill="#0d0d10" stroke="#b08d3c" stroke-width="5"/>
+ <circle cx="150" cy="240" r="40" fill="#ffb347" opacity=".12"/>
+ <!-- gears -->
+ <g fill="none" stroke="#c9a45c" stroke-width="3">
+  <circle cx="138" cy="232" r="20"/><circle cx="138" cy="232" r="5"/>
+  <circle cx="168" cy="254" r="13"/><circle cx="168" cy="254" r="3"/>
+ </g>
+ <g stroke="#c9a45c" stroke-width="5">
+  <line x1="138" y1="208" x2="138" y2="213"/><line x1="138" y1="251" x2="138" y2="256"/><line x1="114" y1="232" x2="119" y2="232"/><line x1="157" y1="232" x2="162" y2="232"/>
+  <line x1="121" y1="215" x2="125" y2="219"/><line x1="151" y1="245" x2="155" y2="249"/><line x1="155" y1="215" x2="151" y2="219"/><line x1="121" y1="249" x2="125" y2="245"/>
+ </g>
+ <rect x="62" y="310" width="176" height="14" rx="4" fill="#111"/>
+ <!-- chute -->
+ <path d="M150 300 L150 345" stroke="#b08d3c" stroke-width="12"/>
+ <ellipse cx="150" cy="352" rx="34" ry="9" fill="#b08d3c"/>
+ <ellipse cx="150" cy="349" rx="26" ry="5" fill="#ffb347" opacity=".5"/>
+</svg>
+<ul><li>Dark base with a porthole: watch the pocket disc and brass gears turn</li><li>The motor drives the disc through printed gears (more torque, more show)</li><li>Amber glow behind the window and up through the jar</li><li>Front chute into a brass cup</li></ul></div>
+
+<div class="card"><h2>C. Specimen</h2><div class="tag">Lab exhibit, cool light, AI theme</div>
+<svg width="300" height="380" viewBox="0 0 300 380">
+ <defs>
+  <radialGradient id="glowC" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#5ff2ff" stop-opacity=".5"/><stop offset="1" stop-color="#5ff2ff" stop-opacity="0"/></radialGradient>
+ </defs>
+ <path d="M90 200 L90 105 Q90 45 150 40 Q210 45 210 105 L210 200 Z" fill="url(#glowC)" stroke="#e6f6ff" stroke-opacity=".7" stroke-width="2"/>
+ <circle cx="150" cy="33" r="9" fill="#e6f6ff" fill-opacity=".6"/>
+ <g><ellipse cx="110" cy="190" rx="9" ry="6" fill="#e33"/><ellipse cx="128" cy="186" rx="9" ry="6" fill="#f9c22e"/><ellipse cx="146" cy="191" rx="9" ry="6" fill="#4caf50"/><ellipse cx="164" cy="186" rx="9" ry="6" fill="#9c27b0"/><ellipse cx="182" cy="191" rx="9" ry="6" fill="#ff8a00"/><ellipse cx="198" cy="186" rx="8" ry="6" fill="#fff"/><ellipse cx="118" cy="176" rx="9" ry="6" fill="#2196f3"/><ellipse cx="136" cy="173" rx="9" ry="6" fill="#e91e63"/><ellipse cx="155" cy="176" rx="9" ry="6" fill="#ffeb3b"/><ellipse cx="174" cy="172" rx="9" ry="6" fill="#795548"/><ellipse cx="190" cy="176" rx="9" ry="6" fill="#00bcd4"/></g>
+ <!-- light ring -->
+ <rect x="84" y="200" width="132" height="6" rx="3" fill="#5ff2ff"/>
+ <!-- base -->
+ <rect x="74" y="206" width="152" height="96" rx="10" fill="#f2f2f4"/>
+ <rect x="74" y="206" width="152" height="96" rx="10" fill="none" stroke="#c8c8cc"/>
+ <!-- round screen -->
+ <circle cx="150" cy="250" r="27" fill="#0b0f14" stroke="#9aa" stroke-width="2"/>
+ <text x="150" y="246" font-size="8" fill="#5ff2ff" text-anchor="middle">Claude → 3</text>
+ <text x="150" y="258" font-size="6" fill="#9ee" text-anchor="middle">"finished the run"</text>
+ <rect x="60" y="302" width="180" height="10" rx="4" fill="#d8d8dc"/>
+ <!-- side chute and glowing tray -->
+ <path d="M226 235 L258 262 L258 270 L226 246 Z" fill="#d8d8dc"/>
+ <ellipse cx="262" cy="330" rx="30" ry="8" fill="#e8e8ec"/>
+ <ellipse cx="262" cy="328" rx="24" ry="5" fill="#5ff2ff" opacity=".55"/>
+ <text x="150" y="292" font-size="8" fill="#777" text-anchor="middle" letter-spacing="2">SPECIMEN Nº 1 · JELLY BELLY</text>
+</svg>
+<ul><li>Clean white base, museum-label lettering</li><li>Small round screen shows who sent the reward and why ("Claude → 3, finished the run")</li><li>Cool light ring that pulses when a request comes in and sweeps as each bean drops</li><li>Nods to the AI and MCP angle</li></ul></div>
+
+</div></body></html>
