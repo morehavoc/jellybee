@@ -33,15 +33,18 @@ print("1. INSERT WALLS (share of a 1.6 mm sleeve that is solid; want >= 0.97)")
 for n, f in rows: print("   %-42s %.3f %s" % (n, f, "" if f >= 0.97 else "<-- THIN"))
 
 # ---- 2. screw lengths: thread in the insert = length - what it passes through; must be >= 3 and <= hole depth ----
-hole = J.INS_L + 1.5
-scr = [("deck -> posts", 10, p.deck_t - J.CB_L, hole), ("deck -> hanger", 10, p.deck_t - J.CB_L, hole), ("crown -> deck", 10, 5.8, hole),
-       ("tray -> shell", 10, p.plinth_h - 5.0, hole), ("chute -> deck", 8, 3.0, J.INS_L + 1.0), ("motor -> hanger", 8, J.PL_T, 4.5)]
+deep = J.INS_L + J.DEEP
+scr = [("deck -> posts", 10, p.deck_t - J.CB_L, deep), ("deck -> posts (alt)", 12, p.deck_t - J.CB_L, deep),
+       ("deck -> hanger", 10, p.deck_t - J.CB_L, deep), ("deck -> hanger (alt)", 12, p.deck_t - J.CB_L, deep),
+       ("crown -> deck", 10, 5.8, J.INS_L + 4.0), ("crown -> deck (alt)", 12, 5.8, J.INS_L + 4.0),
+       ("tray -> shell", 10, p.plinth_h - 5.0, deep), ("tray -> shell (alt)", 12, p.plinth_h - 5.0, deep),
+       ("chute -> deck", 8, 3.0, J.INS_L + 1.5), ("motor -> hanger", 8, J.PL_T, 4.5)]
 R["screws"] = []
 print("2. SCREWS (length, passes through, thread engaged, hole depth)")
 for n, L, thru, depth in scr:
     eng = L - thru; ok = 3.0 <= eng <= depth
     R["screws"].append((n, L, round(thru, 1), round(eng, 1), depth, ok))
-    print("   %-18s M3x%-3d through %.1f  engaged %.1f  hole %.1f  %s" % (n, L, thru, eng, depth, "ok" if ok else "<-- CHECK"))
+    print("   %-22s M3x%-3d through %.1f  engaged %.1f  hole %.1f  %s" % (n, L, thru, eng, depth, "ok" if ok else "<-- CHECK"))
 
 # ---- 3. tool access: a 5 mm driver, 90 long, straight out from each screw head ----
 def driver(x, y, z, up=True, r=2.5, L=90): return cylz(r, L, x, y, z if up else z - L)

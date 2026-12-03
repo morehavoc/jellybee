@@ -324,3 +324,7 @@ motion-check.json).
   and guard gaps 1.0 mm (disc 9.5 thick), chute screws moved, hub 14 mm tall, pointed roof in the cone bore. Added
   `test_coupon.stl` (print first). Estimated torque margin with a full tube is only about 1.3-1.6x: test early.
   The first test print can be any filament; those beans get thrown away (his call).
+- **Hardware measured (2026-12-03):** inserts are M3 x 4 (4 mm long, 3.81 pilot end); model holes stay 4.0, depths
+  5.5-8.5. He has M3 x 4/6/8/10/12/20, a limited number of 6/8/10 (counts not taken), so every M3 x 10 position also
+  takes an M3 x 12. No M2 self-tappers: the board sits on 1.8 mm pins and hot glue. Still to come: the break-beam LED's
+  diameter and position.

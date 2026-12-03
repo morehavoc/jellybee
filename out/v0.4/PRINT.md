@@ -20,7 +20,7 @@ and tell Jaws what was tight or loose.
 ## Parts
 | Part | Filament | Size | Print orientation | Supports | Hardware / notes |
 |---|---|---|---|---|---|
-| trim_plinth (tray + 3 posts + spout) | Silk+ Gold | 225 x 196 x 86, about 251 cm3 solid | as it stands, flat bottom on the bed | none | 3 inserts in the post tops. 3 counterbored holes underneath for the shell screws. Board standoffs and the USB-C cradle are part of it. |
+| trim_plinth (tray + 3 posts + spout) | Silk+ Gold | 225 x 196 x 86, about 251 cm3 solid | as it stands, flat bottom on the bed | none | 3 inserts in the post tops. 3 counterbored holes underneath for the shell screws. Pinned board standoffs (no screws) and the USB-C cradle are part of it. |
 | shell + diffuser_lemniscate | Matte Charcoal + White, one multi-material print | 208 x 180 x 85 | upright | none | The white figure eight holds the two charcoal islands, so they print together. 3 inserts from below in the corner bosses. 20 LED pockets behind the eight. The speaker grille is a hexagon of 37 small hexagons (4.4 across flats, 5.6 pitch, points up). A 4 mm rim inside (40.3 bore, open at the top) locates the speaker for gluing; no separate ring. |
 | deck | PLA Pure Absolute Black | 200 x 173 x 9 | bean side up; the underside is flat | none | From the top: 3 inserts (crown), 7 counterbored holes (3 posts, 4 hanger), the 625 seat. From below: 2 inserts (chute), 18 LED pockets. |
 | trim_crown | Silk+ Gold | 150 dia x 15.8 | flat side down | **yes: under the guard only** (a 100° shelf, 9.8 mm above the bed) | 3 deep counterbores. 18 light holes line up with the deck's LEDs. |
@@ -43,13 +43,16 @@ All screws are M3 socket-head. Counts are exact for this model.
 | Chute to the deck (from below) | M3 x 8 | 2 | 2, in the deck's underside |
 | Motor to the hanger | M3 x 8 | 4 | none (threads in the motor, 4.5 deep) |
 | Disc hub set screw | M3 x 6 (a grub screw or a normal screw) | 1 | 1, radial in the hub |
-| **Total** | **M3 x 10: 13, M3 x 8: 6, M3 x 6: 1** | 20 | **16 inserts** |
+| **Total** | **M3 x 10 (or 12): 13, M3 x 8: 6, M3 x 6: 1** | 20 | **16 inserts, M3 x 4** |
 
-Also: 4 x M2 x 6 self-tapping screws for the main board (or hot glue), and one 5 mm rod cut to 44 mm.
+Any of the 13 M3 x 10 can be an M3 x 12 instead: those holes are deep enough for either. The chute and motor screws
+must be 8 mm (a longer screw bottoms out in the motor).
 
-**The insert size is assumed, not measured.** The model uses a 4.0 mm hole, 6.5 deep, for an insert about 4.2-4.6 mm
-across the knurls and up to 5 mm long. The hub's wall is 4.5 mm, so the insert there must be 4.5 mm long or shorter (or filed down).
-Measure one insert from the kit (outside diameter and length) and check the kit has M3 x 6, 8 and 10.
+The main board needs no screws: each standoff has a 1.8 mm pin for the board's corner hole, and a dab of hot glue
+holds it. Also needed: one 5 mm rod cut to 44 mm.
+
+**Inserts, measured 2026-12-03:** M3 x 4 (4 mm long, 3.81 mm pilot end). The holes are 4.0 mm, so the pilot end drops
+in and the knurls bite. Holes are 5.5 to 8.5 mm deep, always deeper than the screw reaches.
 
 ## Fits (clearances in the model)
 His rule: +0.1 mm on a hole when something must fit in it.
@@ -65,7 +68,7 @@ His rule: +0.1 mm on a hole when something must fit in it.
 | Acrylic tube in the crown groove | 0.6 each side, 3 deep (the tube flexes oval) |
 | Jar in the crown slot | 7 mm slot for 3 mm glass, 10 deep (copied from the wooden base) |
 | Cone over the hub | 0.2 all round |
-| Heat-set inserts | 4.0 hole x 6.5 deep (assumed, see above) |
+| Heat-set inserts (M3 x 4, measured) | 4.0 hole, 5.5-8.5 deep |
 | M3 clearance / counterbore | 3.4 / 6.2 |
 | Shell over the deck | 0.3 all round |
 | PD board in its cradle | 11.9 slot for the 11.5 board |
@@ -77,5 +80,5 @@ His rule: +0.1 mm on a hole when something must fit in it.
   5° steps against every fixed part: no contact; the smallest gaps are 0.5 (disc to deck), 0.8 (disc to crown and
   guard) and 1.0 (cone ridges to guard). I rendered each printed part alone and looked at it (review/).
 - **Simulated:** beans through the mechanism, see sim/README.md. A simulation, not a test.
-- **Not checked:** real print tolerances, the bearing press fit in PLA, the insert size, wire lengths and connectors,
+- **Not checked:** real print tolerances, the bearing press fit in PLA, wire lengths and connectors,
   motor torque with a full tube, light through the crown's holes, and real beans.

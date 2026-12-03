@@ -17,7 +17,8 @@ clash check in `jellybee.py`. All are checks of the CAD, not of a printed part.
 2. **Motion:** disc, cone, coupler, wire and bee through a full turn in 5° steps: no contact. Smallest gaps 0.8 (disc to
    crown, radial), 1.0 (disc to deck and to guard), 1.0 (cone ridges to guard).
 3. **Insert walls:** all 16 inserts have a solid 1.6 mm sleeve.
-4. **Screw lengths:** every screw engages 4.0-5.0 mm of thread and none bottoms out. The tightest is the motor:
+4. **Screw lengths** (inserts measured 2026-12-03: M3 x 4, holes 4.0): every screw engages 4.0-5.0 mm of thread and
+   none bottoms out; an M3 x 12 also fits wherever an M3 x 10 is called for. The tightest is the motor:
    M3 x 8 through the 4 mm plate leaves 4.0 mm in a 4.5 mm deep thread. Do not use anything longer than 8 there.
 5. **Tool access:** a straight 5 mm driver reaches every screw: posts and crown from the top with the crown on, hanger
    from the top with the crown off, chute from below with the motor hung, the motor screws between the gussets, and
@@ -61,5 +62,5 @@ Largest footprint: the tray, 225 x 196 mm, 86 tall.
    with the deck propped on two stacks of books and a bowl under the chute.
 
 ## Still not checked
-Real print tolerances (the coupon answers these), the insert's real size, the bearing press fit, light through the
+Real print tolerances (the coupon answers these), the bearing press fit, light through the
 crown, wiring, motor heat, and real beans.

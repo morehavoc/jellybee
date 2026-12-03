@@ -51,8 +51,9 @@ P = dict(
 )
 # ---- fasteners / fits. His rule: +0.1 mm on a hole when something must fit in it. ----
 # HARDWARE TO CONFIRM WITH HIM BEFORE PRINTING: the insert's real OD and length (kit B0G8JLX1HR), and the screw lengths.
-INS_D = 4.0      # heat-set insert hole diameter (typical for a 4.2-4.6 OD knurled M3 insert)
-INS_L = 5.0      # insert length assumed; every insert hole is INS_L + 1.5 deep where there's room
+INS_D = 4.0      # heat-set insert hole. MEASURED 2026-12-03: his inserts are M3 x 4 with a 3.81 mm pilot end, so a 4.0 hole lets the pilot drop in and the knurls bite
+INS_L = 4.0      # MEASURED 2026-12-03 (M3 x 4). Holes are deeper than the insert so a screw never bottoms:
+DEEP = 4.5       # extra depth where there is plenty of plastic (8.5 total): takes an M3 x 10 or an M3 x 12
 M3_CLR = 3.4     # M3 clearance hole
 CB_D = 6.2       # counterbore for a 5.5 mm socket head
 CB_L = 3.2
@@ -130,16 +131,16 @@ _inside = hexprism(IN_AP - 0.5, 60, 0)
 for x, y in POSTS:                # flared foot on each post (stiffer, still clear of the shell wall)
     tray += (Pos(x, y, TRAY_F) * Cone(POST_R + 5, POST_R, 22, align=(Align.CENTER, Align.CENTER, Align.MIN))) & _inside
 for x, y in POSTS:
-    tray -= Pos(x, y, 0) * insert_hole(DECK_B, up=False)
+    tray -= Pos(x, y, 0) * insert_hole(DECK_B, up=False, extra=DEEP)
 for x, y in BOSSES:               # shell screws: M3 x 10 up through the rim, head sunk 5 mm
     tray -= Pos(x, y, 0) * cyl(M3_CLR / 2, p.plinth_h + 2, -1)
     tray -= Pos(x, y, 0) * cyl(CB_D / 2, 5.0 + 1, -1)
-# main board: one 70 x 50 perfboard on 4 standoffs, towards the speaker face (150 deg)
+# main board: one 70 x 50 perfboard on 4 pinned standoffs, towards the speaker face (150 deg)
 BRD = Rot(0, 0, 150)
 BRD_Z = TRAY_F + 6.5
 for dx in (-23, 23):
     for dy in (-33, 33):
-        tray += BRD * Pos(50 + dx, dy, 0) * (cyl(3.0, BRD_Z - TRAY_F + 0.5, TRAY_F - 0.5) - cyl(0.8, 8, BRD_Z - 6))
+        tray += BRD * Pos(50 + dx, dy, 0) * (cyl(3.5, BRD_Z - TRAY_F + 0.5, TRAY_F - 0.5) + cyl(0.9, 2.2, BRD_Z - 0.1))   # no screws (he has no M2): a 1.8 mm pin locates the board's corner hole, hot glue holds it
 keep("pcb_main", BRD * Pos(50, 0, BRD_Z) * (Box(50, 70, 1.6, align=(Align.CENTER, Align.CENTER, Align.MIN))
                                             + Pos(0, 0, 1.6) * Box(44, 62, 12, align=(Align.CENTER, Align.CENTER, Align.MIN))))
 # PD trigger board cradle at the back; its USB-C lines up with the opening in the shell
@@ -244,7 +245,7 @@ WIN_Z0, WIN_Z1 = floor_z(apothem) - 3.0, roof_z(IN_AP) + 1.0
 shell -= EXIT * Pos(apothem - p.wall / 2, 0, (WIN_Z0 + WIN_Z1) / 2) * Box(3 * p.wall, p.chute_w + 1.0, WIN_Z1 - WIN_Z0)
 # 3 corner bosses at the bottom take the tray screws (inserts from below). They start on the bed: no support.
 for x, y in BOSSES:
-    b = Pos(x, y, 0) * cyl(5.2, 10.0, p.plinth_h) - Pos(x, y, 0) * insert_hole(p.plinth_h, up=True)
+    b = Pos(x, y, 0) * cyl(5.2, 10.0, p.plinth_h) - Pos(x, y, 0) * insert_hole(p.plinth_h, up=True, extra=DEEP)
     shell += b
 keep("shell", shell)
 
@@ -263,7 +264,7 @@ for x, y in POSTS + HANGERS:                                 # M3 x 10 down into
     deck -= Pos(x, y, 0) * cyl(M3_CLR / 2, p.deck_t + 2, DECK_B - 1)
     deck -= Pos(x, y, 0) * cyl(CB_D / 2, CB_L + 1, TOP - CB_L)
 for x, y in CROWN_SCREWS:                                    # inserts in the top face for the crown
-    deck -= Pos(x, y, 0) * insert_hole(TOP, up=False)
+    deck -= Pos(x, y, 0) * insert_hole(TOP, up=False, extra=4.0)   # 8 deep in the 9 mm deck
 # 18 fairy-LED pockets from underneath (10 x 6, 6 deep for a 4.5 mm bead) with a 5 mm light hole up to the crown
 for a in LED_ANGLES:
     deck -= Rot(0, 0, a) * Pos(LED_R, 0, DECK_B - 0.01) * Box(_ly, _lx, 6.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -362,7 +363,7 @@ chute += fl
 chute = EXIT * chute
 CHUTE_SCREWS = [(r_ * ux - l_ * uy, r_ * uy + l_ * ux) for r_, l_ in CHUTE_SCREWS_L]
 for x, y in CHUTE_SCREWS:
-    parts["deck"] = parts["deck"] - Pos(x, y, 0) * insert_hole(DECK_B, up=True, extra=1.0)
+    parts["deck"] = parts["deck"] - Pos(x, y, 0) * insert_hole(DECK_B, up=True, extra=1.5)
 # break-beam pair across the duct. Treedix modules MEASURED: 10.1 x 20 x 8.05 housing, 13.77 incl. the 5 mm LED dome
 BB_R = 64.0
 BB_Z = (floor_z(BB_R) + roof_z(BB_R)) / 2
@@ -411,7 +412,7 @@ for k in range(4):
     hang += Rot(0, 0, 45 + 90 * k) * side_profile([(27.0, m_top + PL_T - 0.1), (HANG_R - 3.0, m_top + PL_T - 0.1), (HANG_R - 3.0, m_top + PL_T + 22.0)], 1.75)
 hang = MOT * hang
 for x, y in HANGERS:
-    hang -= Pos(x, y, 0) * insert_hole(DECK_B, up=False)
+    hang -= Pos(x, y, 0) * insert_hole(DECK_B, up=False, extra=DEEP)
 keep("motor_mount", hang)
 
 # ---------------- glass ----------------
