@@ -16,14 +16,13 @@ STEP: jellybee_v0_4.step (named bodies). STLs: one per part. Sizes in mm. Nothin
 | Part | Filament | Size | Print orientation | Supports | Hardware / notes |
 |---|---|---|---|---|---|
 | trim_plinth (tray + 3 posts + spout) | Silk+ Gold | 225 x 196 x 86, about 251 cm3 solid | as it stands, flat bottom on the bed | none | 3 inserts in the post tops. 3 counterbored holes underneath for the shell screws. Board standoffs and the USB-C cradle are part of it. |
-| shell + diffuser_lemniscate | Matte Charcoal + White, one multi-material print | 208 x 180 x 85 | upright | none | The white figure eight holds the two charcoal islands, so they print together. 3 inserts from below in the corner bosses. 20 LED pockets behind the eight. The speaker grille is a hexagon of 37 small hexagons (4.4 across flats, 5.6 pitch, points up). |
+| shell + diffuser_lemniscate | Matte Charcoal + White, one multi-material print | 208 x 180 x 85 | upright | none | The white figure eight holds the two charcoal islands, so they print together. 3 inserts from below in the corner bosses. 20 LED pockets behind the eight. The speaker grille is a hexagon of 37 small hexagons (4.4 across flats, 5.6 pitch, points up). A 4 mm rim inside (40.3 bore, open at the top) locates the speaker for gluing; no separate ring. |
 | deck | PLA Pure Absolute Black | 200 x 173 x 9 | bean side up; the underside is flat | none | From the top: 3 inserts (crown), 7 counterbored holes (3 posts, 4 hanger), the 625 seat. From below: 2 inserts (chute), 18 LED pockets. |
 | trim_crown | Silk+ Gold | 150 dia x 15.8 | flat side down | **yes: under the guard only** (a 100° shelf, 9.8 mm above the bed) | 3 deep counterbores. 18 light holes line up with the deck's LEDs. |
 | disc | PLA Pure Apricot | 88 dia x 22.5 | hub up | none (flat underside; a 0.4 mm relief ring keeps it off the bearing's outer race) | 1 insert, radial, in the hub. M3 x 6 set screw onto the rod. |
 | cone | PLA Pure Apricot | 74 x 66 x 34 | base on the bed | **yes: under the 3 arms** (8 mm) | Slides over the hub; the hub's flat keys it. |
 | chute | PLA Pure Absolute Black | 66 x 61 x 50 | on its side, flange side up | none; one 22 mm bridge | 2 x M3 x 8 up into the deck. Two 5.6 mm holes for the break-beam domes. |
 | motor_mount (hanger) | PLA, any | 126 x 126 x 38 | plate on the bed, pillars up | none | 4 inserts in the pillar tops. 4 x M3 x 8 into the motor's face. A gusset on each arm; strength numbers in STRENGTH.md. Use PETG or PLA Tough+ if the motor runs warm. |
-| speaker_ring | Matte Charcoal | | flat | none | Speaker and ring hot-glued to the grille (his call). |
 | trim_dish | Silk+ Gold, or the brass bowl | 68 dia x 16 | | none | Lowered to 16 mm so it sits under the spout. |
 | bee_body / bee_stripes / bee_wings | Yellow / Black / White | | belly down | | Glued onto the brass wire. |
 

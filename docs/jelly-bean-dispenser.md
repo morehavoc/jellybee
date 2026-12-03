@@ -317,3 +317,5 @@ motion-check.json).
 - **Motor stays hanging under the deck (his call, 2026-12-02),** provided it is strong enough. Checked by hand
   (cad/v0.4/STRENGTH.md): margins of 40x or more on weight and torque; gussets added to the hanger arms for stiffness.
   Open: motor heat near PLA; firmware should cut idle current.
+- **Speaker rim (his ask, 2026-12-02):** the shell has a 4 mm locating rim behind the grille (40.3 bore, tapered
+  outside, open at the top so it prints unsupported). The separate speaker_ring part is gone; hot glue holds the speaker.

@@ -227,10 +227,16 @@ for q in range(-GR_N, GR_N + 1):
         grille += Pos(gx, -apothem, gz) * Rot(90, 0, 0) * extrude(RegularPolygon(GR_AF / 2, 6, major_radius=False, rotation=30), 3 * p.wall, both=True)
 shell = shell - grille.rotate(Axis.Z, 240)   # front (-90) -> back-left (150)
 _spk = Pos(0, -apothem + p.wall + p.spk_h / 2, lem_z) * Rot(90, 0, 0) * Cylinder(p.spk_d / 2, p.spk_h)
-_ring = Pos(0, -apothem + p.wall + 5, lem_z) * Rot(90, 0, 0) * (Cylinder(p.spk_d / 2 + 3, 10) - Cylinder(p.spk_d / 2 + 0.3, 10))
-_ring += Pos(0, -apothem + p.wall + 11, lem_z) * Rot(90, 0, 0) * (Cylinder(p.spk_d / 2 + 3, 2) - Cylinder(p.spk_d / 2 - 4, 2))   # lip over the back edge
+# locating rim for the speaker (his ask 2026-12-02), part of the shell: marks where the speaker goes and gives the
+# glue something to hold. 4 mm tall, 40.3 bore for the 39.9 speaker. Its outside tapers at 45 deg and the top quarter
+# is left open, so it prints on the upright wall with no support (and the speaker can be laid in from above).
+RIM_H, RIM_R = 4.0, p.spk_d / 2 + 0.2
+_rim = Pos(0, -apothem + p.wall - 0.2, lem_z) * Rot(-90, 0, 0) * (
+    Cone(RIM_R + 2.0 + RIM_H + 0.2, RIM_R + 2.0, RIM_H + 0.2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    - Pos(0, 0, -1) * Cylinder(RIM_R, RIM_H + 3, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+_rim -= side_profile([(0, lem_z), (-80, lem_z + 80), (80, lem_z + 80)], 200)
+shell += _rim.rotate(Axis.Z, 240)
 keep("speaker", _spk.rotate(Axis.Z, 240))
-keep("speaker_ring", _ring.rotate(Axis.Z, 240))
 # USB-C opening on the back face
 shell -= Pos(0, apothem, CR_Z + 4 + 1.6 + 1.6) * Box(12.5, 3 * p.wall + 2, 7.0)
 # window for the bean on the exit face: a closed opening, the chute stays inside

@@ -23,7 +23,7 @@ hot glue, a small saw or Dremel for the rod.
 
 ## B. Final build: adding the shell
 1. Undo the 3 post screws and lift the deck module off (the crown, disc and motor stay on it).
-2. Glue the 20 figure-eight LED beads and the speaker into the shell. Mount the main board and the PD board on the tray.
+2. Glue the 20 figure-eight LED beads into the shell. Lay the speaker face-down into its rim behind the grille and hot-glue around the rim. Mount the main board and the PD board on the tray.
 3. Lower the shell over the posts onto the tray. Screw it on from below (3 x M3 x 10).
 4. Plug the motor, break-beam, LED and speaker leads into the board, leaving about 10 cm of slack.
 5. Lower the deck module back onto the posts and screw it down.
