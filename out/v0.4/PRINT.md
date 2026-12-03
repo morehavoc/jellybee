@@ -16,7 +16,7 @@ STEP: jellybee_v0_4.step (named bodies). STLs: one per part. Sizes in mm. Nothin
 | Part | Filament | Size | Print orientation | Supports | Hardware / notes |
 |---|---|---|---|---|---|
 | trim_plinth (tray + 3 posts + spout) | Silk+ Gold | 225 x 196 x 86, about 251 cm3 solid | as it stands, flat bottom on the bed | none | 3 inserts in the post tops. 3 counterbored holes underneath for the shell screws. Board standoffs and the USB-C cradle are part of it. |
-| shell + diffuser_lemniscate | Matte Charcoal + White, one multi-material print | 208 x 180 x 85 | upright | none | The white figure eight holds the two charcoal islands, so they print together. 3 inserts from below in the corner bosses. 20 LED pockets behind the eight. |
+| shell + diffuser_lemniscate | Matte Charcoal + White, one multi-material print | 208 x 180 x 85 | upright | none | The white figure eight holds the two charcoal islands, so they print together. 3 inserts from below in the corner bosses. 20 LED pockets behind the eight. The speaker grille is a hexagon of 37 small hexagons (4.4 across flats, 5.6 pitch, points up). |
 | deck | PLA Pure Absolute Black | 200 x 173 x 9 | bean side up; the underside is flat | none | From the top: 3 inserts (crown), 7 counterbored holes (3 posts, 4 hanger), the 625 seat. From below: 2 inserts (chute), 18 LED pockets. |
 | trim_crown | Silk+ Gold | 150 dia x 15.8 | flat side down | **yes: under the guard only** (a 100° shelf, 9.8 mm above the bed) | 3 deep counterbores. 18 light holes line up with the deck's LEDs. |
 | disc | PLA Pure Apricot | 88 dia x 22.5 | hub up | none (flat underside; a 0.4 mm relief ring keeps it off the bearing's outer race) | 1 insert, radial, in the hub. M3 x 6 set screw onto the rod. |

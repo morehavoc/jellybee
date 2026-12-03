@@ -310,3 +310,7 @@ motion-check.json).
   supports both ways up; the deck's bearing boss needed supports; the chute inserts broke into the disc recess.
 - **Not verified:** print tolerances, insert size, bearing press fit, wiring lengths/connectors, torque with a full
   tube, light through the crown, real beans.
+- **Speaker grille (his call, 2026-12-02):** a hexagon made of little hexagons: 37 holes, 4.4 mm across flats on a
+  5.6 mm pitch, points up, 33.5 x 38.7 mm overall (review/grille.png).
+- **Git (his ask, 2026-12-02):** everything is mirrored to the private repo morehavoc/jellybee (clone ~/repos/jellybee)
+  by `sh Loose/scripts/jellybee-repo/sync.sh "message"`; run it at the end of every run that changes the project.
