@@ -449,7 +449,12 @@ coupon -= Pos(37, 7, -1) * cyl(M3_CLR / 2, 12) + Pos(37, 7, 9.5 - CB_L) * cyl(CB
 coupon -= Pos(37, -7, -1) * cyl(2.8, 12)                                                           # 5.6 hole for the break-beam dome
 coupon -= Pos(52, 0, -1) * Rot(0, 0, 90) * extrude(SlotCenterToCenter(POCKET_L - POCKET_W, POCKET_W), 12)   # one bean pocket
 coupon -= Pos(66, 0, -0.01) * Box(_ly, _lx, 6.0, align=(Align.CENTER, Align.CENTER, Align.MIN)) + Pos(66, 0, -1) * cyl(2.5, 12)   # LED pocket (from below) + light hole
-EXTRA = {"test_coupon": coupon}
+# spacer ring for each break-beam module (print 2). MEASURED 2026-12-03: the LED is 5.0 across and stands 5.7 proud, with
+# an 8 x 0.75 collar at its base. With this ring between the collar and the chute's 2 mm wall, the LED's tip ends flush
+# with the inside of the duct (nothing for a bean to catch on) and the module has a flat seat to glue to.
+SPACER_T = 5.7 - 0.75 - 2.0
+spacer = cyl(6.0, SPACER_T) - cyl(2.8, SPACER_T + 2, -1)
+EXTRA = {"test_coupon": coupon, "sensor_spacer": spacer}
 
 # pairs that touch or nest on purpose (a fit, not a clash)
 SKIP = {frozenset(x) for x in [

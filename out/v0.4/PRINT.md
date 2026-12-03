@@ -27,6 +27,7 @@ and tell Jaws what was tight or loose.
 | disc | PLA Pure Apricot | 88 dia x 23.5 | hub up | none (flat underside; a 0.4 mm relief ring keeps it off the bearing's outer race) | 1 insert, radial, in the hub. M3 x 6 set screw onto the rod. |
 | cone | PLA Pure Apricot | 74 x 66 x 34 | base on the bed | **yes: under the 3 arms** (8 mm) | Slides over the hub; the hub's flat keys it. |
 | chute | PLA Pure Absolute Black | 66 x 61 x 50 | on its side, flange side up | none; one 22 mm bridge | 2 x M3 x 8 up into the deck. Two 5.6 mm holes for the break-beam domes. |
+| sensor_spacer (print 2) | PLA, any | 12 dia x 2.95 | flat | none | A ring on each break-beam LED, between its 8 mm collar and the chute wall, so the LED's tip ends flush inside the duct. |
 | motor_mount (hanger) | PLA, any | 126 x 126 x 38 | plate on the bed, pillars up | none | 4 inserts in the pillar tops. 4 x M3 x 8 into the motor's face. A gusset on each arm; strength numbers in STRENGTH.md. Use PETG or PLA Tough+ if the motor runs warm. |
 | trim_dish | Silk+ Gold, or the brass bowl | 68 dia x 16 | | none | Lowered to 16 mm so it sits under the spout. |
 | bee_body / bee_stripes / bee_wings | Yellow / Black / White | | belly down | | Glued onto the brass wire. |
@@ -72,7 +73,7 @@ His rule: +0.1 mm on a hole when something must fit in it.
 | M3 clearance / counterbore | 3.4 / 6.2 |
 | Shell over the deck | 0.3 all round |
 | PD board in its cradle | 11.9 slot for the 11.5 board |
-| Break-beam domes in the chute | 5.6 hole for the 5 mm dome |
+| Break-beam LEDs in the chute | 5.6 hole for the 5.0 LED (measured); 8 x 0.75 collar sits on a 2.95 spacer ring |
 
 ## Checked vs not checked
 - **Checked in CAD:** the clash check is clean across all 25 bodies. Every printed part is one solid (the shell's two

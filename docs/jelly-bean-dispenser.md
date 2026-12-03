@@ -328,3 +328,5 @@ motion-check.json).
   5.5-8.5. He has M3 x 4/6/8/10/12/20, a limited number of 6/8/10 (counts not taken), so every M3 x 10 position also
   takes an M3 x 12. No M2 self-tappers: the board sits on 1.8 mm pins and hot glue. Still to come: the break-beam LED's
   diameter and position.
+- **Break-beam LED measured (2026-12-03):** 5.0 mm across, with an 8 x 0.75 mm collar at its base. The 5.6 hole stays.
+  New part sensor_spacer (x2, 12 dia x 2.95): sits between the collar and the chute wall so the LED tip is flush inside.
