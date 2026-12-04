@@ -465,6 +465,9 @@ saddle = Pos(5.0, 0, 0) * Box(24.0, 14.5, SAD_T, align=(Align.CENTER, Align.CENT
 for sy in (-1, 1):
     saddle += Pos(5.0, sy * (10.1 / 2 + 0.2 + 1.0), SAD_T) * Box(24.0, 2.0, 4.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
 saddle -= cyl(2.8, SAD_T + 2, -1)                                    # 5.6 hole (coupon: fits)
+# peg for the module's own mounting hole (his idea 2026-12-04). FROM HIS PHOTOS, not calipers: the hole is about 3.2 mm,
+# about 10 mm from the LED's centre. The peg is 2.4 mm so it still goes in if that is half a millimetre out.
+saddle += Pos(10.0, 0, SAD_T - 0.1) * Cylinder(1.2, 5.1, align=(Align.CENTER, Align.CENTER, Align.MIN))
 saddle -= cyl(4.3, 0.8 + 0.01, SAD_T - 0.8)                          # recess for the 8 x 0.75 collar
 # rod-bore test: three bores for the 5.04 rod, 5.25 / 5.35 / 5.45, smallest at the notched end
 bore_test = Box(36, 12, 8, align=(Align.MIN, Align.CENTER, Align.MIN)) - Pos(0, 0, -1) * Box(2, 4, 12, align=(Align.CENTER, Align.CENTER, Align.MIN))
