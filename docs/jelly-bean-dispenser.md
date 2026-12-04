@@ -336,3 +336,5 @@ motion-check.json).
   5.35, wire bore 1.95). Spacer rings replaced by sensor_saddle (his ask: less hot glue; LED position ~5 mm from the
   housing's end read off his photo). Print files: print-2 (rod test + saddles), print-3 and print-4 (mechanism).
   Open: what he meant about the LED bead pocket's depth.
+- **LED pockets in the deck (his call, 2026-12-04):** locating only: 10.5 x 6.5, 2 mm deep, bead set in from below, wires
+  flat along the underside, a blob of hot glue over the back holds it. The figure-eight pockets stay 3 mm (his earlier call).

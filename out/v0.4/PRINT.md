@@ -22,14 +22,14 @@ STEP: jellybee_v0_4.step (named bodies). STLs: one per part. Sizes in mm. Nothin
 ## Coupon results (2026-12-04, his H2C, 0.20 mm)
 Bearing seat 16.1: perfect. Insert hole 4.0: perfect. M3 clearance and counterbore: perfect. Break-beam LED in 5.6: fits.
 Bean pocket 16.6 x 10.9: every bean fits flat, no two would stand in it. Rod bore 5.1: **too small** (printed 4.90-4.94,
-rod is 5.04), now 5.35. LED bead pocket: bead goes in; depth question open.
+rod is 5.04), now 5.35. LED bead pocket: too deep (the wires had to be bent hard); now 2 mm deep, for locating only, hot glue over the back.
 
 ## Parts
 | Part | Filament | Size | Print orientation | Supports | Hardware / notes |
 |---|---|---|---|---|---|
 | trim_plinth (tray + 3 posts + spout) | Silk+ Gold | 225 x 196 x 86, about 251 cm3 solid | as it stands, flat bottom on the bed | none | 3 inserts in the post tops. 3 counterbored holes underneath for the shell screws. Pinned board standoffs (no screws) and the USB-C cradle are part of it. |
 | shell + diffuser_lemniscate | Matte Charcoal + White, one multi-material print | 208 x 180 x 85 | upright | none | The white figure eight holds the two charcoal islands, so they print together. 3 inserts from below in the corner bosses. 20 LED pockets behind the eight. The speaker grille is a hexagon of 37 small hexagons (4.4 across flats, 5.6 pitch, points up). A 4 mm rim inside (40.3 bore, open at the top) locates the speaker for gluing; no separate ring. |
-| deck | PLA Pure Absolute Black | 200 x 173 x 9 | bean side up; the underside is flat | none | From the top: 3 inserts (crown), 7 counterbored holes (3 posts, 4 hanger), the 625 seat. From below: 2 inserts (chute), 18 LED pockets. |
+| deck | PLA Pure Absolute Black | 200 x 173 x 9 | bean side up; the underside is flat | none | From the top: 3 inserts (crown), 7 counterbored holes (3 posts, 4 hanger), the 625 seat. From below: 2 inserts (chute), 18 shallow LED locating pockets (10.5 x 6.5, 2 deep) with light holes. |
 | trim_crown | Silk+ Gold | 150 dia x 15.8 | flat side down | **yes: under the guard only** (a 100° shelf, 9.8 mm above the bed) | 3 deep counterbores. 18 light holes line up with the deck's LEDs. |
 | disc | PLA Pure Apricot | 88 dia x 23.5 | hub up | none (flat underside; a 0.4 mm relief ring keeps it off the bearing's outer race) | 1 insert, radial, in the hub. M3 x 6 set screw onto the rod. |
 | cone | PLA Pure Apricot | 74 x 66 x 34 | base on the bed | **yes: under the 3 arms** (8 mm) | Slides over the hub; the hub's flat keys it. |

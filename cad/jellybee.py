@@ -270,9 +270,11 @@ for x, y in POSTS + HANGERS:                                 # M3 x 10 down into
     deck -= Pos(x, y, 0) * cyl(CB_D / 2, CB_L + 1, TOP - CB_L)
 for x, y in CROWN_SCREWS:                                    # inserts in the top face for the crown
     deck -= Pos(x, y, 0) * insert_hole(TOP, up=False, extra=4.0)   # 8 deep in the 9 mm deck
-# 18 fairy-LED pockets from underneath (10 x 6, 6 deep for a 4.5 mm bead) with a 5 mm light hole up to the crown
+# 18 fairy-LED locating pockets underneath (10.5 x 6.5, 2 deep) with a 5 mm light hole up to the crown
 for a in LED_ANGLES:
-    deck -= Rot(0, 0, a) * Pos(LED_R, 0, DECK_B - 0.01) * Box(_ly, _lx, 6.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    # his call 2026-12-04 (coupon): the pocket only LOCATES the bead. 2 mm deep, 0.5 mm bigger all round; the wires run out
+    # flat along the underside and a blob of hot glue over the back holds it. (6 mm deep meant bending the wires hard.)
+    deck -= Rot(0, 0, a) * Pos(LED_R, 0, DECK_B - 0.01) * Box(_ly + 0.5, _lx + 0.5, 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
     deck -= Rot(0, 0, a) * Pos(LED_R, 0, 0) * cyl(2.5, p.deck_t + 2, DECK_B - 1)
 keep("deck", deck)
 
