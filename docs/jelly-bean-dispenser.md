@@ -338,3 +338,5 @@ motion-check.json).
   Open: what he meant about the LED bead pocket's depth.
 - **LED pockets in the deck (his call, 2026-12-04):** locating only: 10.5 x 6.5, 2 mm deep, bead set in from below, wires
   flat along the underside, a blob of hot glue over the back holds it. The figure-eight pockets stay 3 mm (his earlier call).
+- **Rod-bore test (2026-12-04):** 5.35 confirmed (spins freely with a little play); 5.25 slightly tight. Sensor saddles
+  fit. Mechanism plates print-3 and print-4 are cleared to print (any PLA, a test).

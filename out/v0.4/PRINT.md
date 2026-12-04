@@ -17,7 +17,7 @@ STEP: jellybee_v0_4.step (named bodies). STLs: one per part. Sizes in mm. Nothin
 |---|---|---|
 | `print-2-rod-test-and-saddles.3mf` | Rod-bore test (5.25 / 5.35 / 5.45, smallest at the notched end) and the two sensor saddles | none |
 | `print-3-mechanism-A-crown-cone-hanger-chute.3mf` | Crown, cone, motor hanger, chute (on its side). Nothing here depends on the rod test. | **on, build plate only** (the crown's guard and the cone's arms) |
-| `print-4-mechanism-B-deck-disc.3mf` | Deck and disc. The disc's bore is 5.35: print after the rod test confirms it. | none |
+| `print-4-mechanism-B-deck-disc.3mf` | Deck and disc. The disc's bore is 5.35, confirmed by the rod test on 2026-12-04. | none |
 
 ## Coupon results (2026-12-04, his H2C, 0.20 mm)
 Bearing seat 16.1: perfect. Insert hole 4.0: perfect. M3 clearance and counterbore: perfect. Break-beam LED in 5.6: fits.
