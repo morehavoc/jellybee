@@ -8,8 +8,8 @@ hot glue, a small saw or Dremel for the rod.
    the chute). Disc hub (1, radial). Shell corner bosses (3; only needed in part B).
 2. **Rod.** Cut one 5 mm rod to 44 mm and deburr it. A small flat filed 3 mm from one end helps the set screw grip.
 3. **Deck.** Press the 625 bearing into its seat from the top. Hot-glue the 18 LED beads into the pockets
-   underneath, LED facing up. Screw the chute on from below (2 x M3 x 8) and slip a spacer ring over each break-beam LED, push the
-   LEDs through the chute's holes and hot-glue the modules on.
+   underneath, LED facing up. Screw the chute on from below (2 x M3 x 8) and glue a sensor saddle to each side of the chute, hole over hole
+   (push a module's LED through both to line them up), then seat each module in its saddle with a dab of hot glue.
 4. **Motor.** Screw the motor to the hanger plate (4 x M3 x 8, from the pillar side). Fit the coupler on the motor
    shaft (set screw on the flat), then the rod into the coupler's top half, and tighten.
 5. **Hang the motor.** Bring the hanger up under the deck, rod through the bearing, and screw down through the deck

@@ -62,7 +62,7 @@
   ],
   [
    "disc hub, radial (plastic above/below)",
-   1.0
+   0.998
   ]
  ],
  "screws": [
@@ -330,7 +330,7 @@
    ]
   },
   "cone": {
-   "total": 238,
+   "total": 236,
    "bands": [
     [
      8.0,

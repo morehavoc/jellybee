@@ -34,3 +34,5 @@ Checks and review (added for v0.4):
   print orientation, bean gaps); prints a report and writes `checks.json`. `jellybee.py` also writes `test_coupon.stl`.
 - `make_3mf.py`: plate-ready 3MF files (several objects in one file, laid flat), e.g. `print-1-fit-test.3mf`. He wants one
   3MF per print job that he can load and send (2026-12-03).
+- Fit rule learned from the coupon (2026-12-04): on his H2C small round holes print about 0.18 mm under size; his +0.1 rule
+  holds for the 16 mm bearing seat, but a small bore that must slide gets +0.3 over the measured part (`ROD_BORE`).

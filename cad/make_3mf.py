@@ -15,5 +15,17 @@ def plate(name, items):
     m.write(path)
     print("wrote", path, os.path.getsize(path) // 1024, "KB", [l for l, _ in items])
 
-c, sp = J.EXTRA["test_coupon"], J.EXTRA["sensor_spacer"]
-plate("print-1-fit-test.3mf", [("test_coupon", Pos(-37, 0, 0) * c), ("sensor_spacer_1", Pos(-10, 28, 0) * sp), ("sensor_spacer_2", Pos(10, 28, 0) * sp)])
+def bed(shape, x=0.0, y=0.0, rot=None):
+    """lay a part on the bed: optional rotation, then centre it on (x, y) with its lowest point at z = 0"""
+    s = rot * shape if rot is not None else shape
+    b = s.bounding_box()
+    return Pos(x - (b.min.X + b.max.X) / 2, y - (b.min.Y + b.max.Y) / 2, -b.min.Z) * s
+
+from build123d import Rot
+E, P_ = J.EXTRA, J.parts
+plate("print-2-rod-test-and-saddles.3mf", [("rod_bore_test", bed(E["rod_bore_test"], 0, 0)), ("sensor_saddle_1", bed(E["sensor_saddle"], -8, 22)), ("sensor_saddle_2", bed(E["sensor_saddle"], -8, 42))])
+# mechanism, two plates (each inside 300 x 280)
+plate("print-3-mechanism-A-crown-cone-hanger-chute.3mf", [
+    ("trim_crown", bed(P_["trim_crown"], -70, 0)), ("motor_mount", bed(P_["motor_mount"], 78, 0)),
+    ("cone", bed(P_["cone"], -70, 122)), ("chute", bed(P_["chute"], 60, 112, rot=Rot(90, 0, 0) * Rot(0, 0, -J.p.exit_deg)))])
+plate("print-4-mechanism-B-deck-disc.3mf", [("deck", bed(P_["deck"], 0, 0)), ("disc", bed(P_["disc"], 0, 140))])

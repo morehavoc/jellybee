@@ -12,13 +12,17 @@ STEP: jellybee_v0_4.step (named bodies). STLs: one per part. Sizes in mm. Nothin
 - **Chute:** a closed duct under a slot-shaped exit. It ends inside the shell; a gold spout on the tray carries the
   bean out to the dish.
 
-## Print first: the fit coupon
-Ready-made plate: `print-1-fit-test.3mf` (the coupon and two sensor spacers, laid flat). Geometry only: choose the
-printer, filament and settings in the slicer.
+## Print files (one 3MF per plate; geometry only, set printer and filament in the slicer; 0.20 mm Standard)
+| File | What | Supports |
+|---|---|---|
+| `print-2-rod-test-and-saddles.3mf` | Rod-bore test (5.25 / 5.35 / 5.45, smallest at the notched end) and the two sensor saddles | none |
+| `print-3-mechanism-A-crown-cone-hanger-chute.3mf` | Crown, cone, motor hanger, chute (on its side). Nothing here depends on the rod test. | **on, build plate only** (the crown's guard and the cone's arms) |
+| `print-4-mechanism-B-deck-disc.3mf` | Deck and disc. The disc's bore is 5.35: print after the rod test confirms it. | none |
 
-`test_coupon.stl` (74 x 30 x 9.5, about 20 minutes): the bearing seat, the 5.1 rod bore, an insert hole, an M3 hole with
-counterbore, the break-beam dome hole, one bean pocket and one LED pocket. Try the real parts in it before any long print
-and tell Jaws what was tight or loose.
+## Coupon results (2026-12-04, his H2C, 0.20 mm)
+Bearing seat 16.1: perfect. Insert hole 4.0: perfect. M3 clearance and counterbore: perfect. Break-beam LED in 5.6: fits.
+Bean pocket 16.6 x 10.9: every bean fits flat, no two would stand in it. Rod bore 5.1: **too small** (printed 4.90-4.94,
+rod is 5.04), now 5.35. LED bead pocket: bead goes in; depth question open.
 
 ## Parts
 | Part | Filament | Size | Print orientation | Supports | Hardware / notes |
@@ -30,7 +34,7 @@ and tell Jaws what was tight or loose.
 | disc | PLA Pure Apricot | 88 dia x 23.5 | hub up | none (flat underside; a 0.4 mm relief ring keeps it off the bearing's outer race) | 1 insert, radial, in the hub. M3 x 6 set screw onto the rod. |
 | cone | PLA Pure Apricot | 74 x 66 x 34 | base on the bed | **yes: under the 3 arms** (8 mm) | Slides over the hub; the hub's flat keys it. |
 | chute | PLA Pure Absolute Black | 66 x 61 x 50 | on its side, flange side up | none; one 22 mm bridge | 2 x M3 x 8 up into the deck. Two 5.6 mm holes for the break-beam domes. |
-| sensor_spacer (print 2) | PLA, any | 12 dia x 2.95 | flat | none | A ring on each break-beam LED, between its 8 mm collar and the chute wall, so the LED's tip ends flush inside the duct. |
+| sensor_saddle (print 2) | PLA, any | 24 x 14.5 x 7.7 | flat, fences up | none | Glues flat to each side of the chute. The break-beam module sits in it between two fences, collar in a recess, so the LED's tip ends flush inside the duct. |
 | motor_mount (hanger) | PLA, any | 126 x 126 x 38 | plate on the bed, pillars up | none | 4 inserts in the pillar tops. 4 x M3 x 8 into the motor's face. A gusset on each arm; strength numbers in STRENGTH.md. Use PETG or PLA Tough+ if the motor runs warm. |
 | trim_dish | Silk+ Gold, or the brass bowl | 68 dia x 16 | | none | Lowered to 16 mm so it sits under the spout. |
 | bee_body / bee_stripes / bee_wings | Yellow / Black / White | | belly down | | Glued onto the brass wire. |
@@ -64,7 +68,7 @@ His rule: +0.1 mm on a hole when something must fit in it.
 | Pair | Fit |
 |---|---|
 | 625 bearing in the deck | 16.1 bore (his rule), on a 3 mm shoulder under the outer race; it stands 1.0 proud and the disc sits on its inner race |
-| Disc bore on the 5 mm rod | 5.1 (his rule); the set screw takes up the play |
+| Disc bore on the 5.04 mm rod | 5.35 (small holes print about 0.18 under; should come out about 5.17); the set screw takes up the play |
 | Rod through the deck under the bearing | 11 mm hole, no contact |
 | Disc in the deck recess / crown | 0.8 radial; the disc floats 1.0 above the recess floor, carried by the bearing's inner race |
 | Guard above the disc | 1.0; square leading edge (no chamfer), 50° each side of the exit |
@@ -76,7 +80,7 @@ His rule: +0.1 mm on a hole when something must fit in it.
 | M3 clearance / counterbore | 3.4 / 6.2 |
 | Shell over the deck | 0.3 all round |
 | PD board in its cradle | 11.9 slot for the 11.5 board |
-| Break-beam LEDs in the chute | 5.6 hole for the 5.0 LED (measured); 8 x 0.75 collar sits on a 2.95 spacer ring |
+| Break-beam LEDs in the chute | 5.6 hole for the 5.0 LED (measured); 8 x 0.75 collar sits in the saddle's recess |
 
 ## Checked vs not checked
 - **Checked in CAD:** the clash check is clean across all 25 bodies. Every printed part is one solid (the shell's two

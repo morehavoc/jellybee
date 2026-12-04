@@ -57,7 +57,12 @@ DEEP = 4.5       # extra depth where there is plenty of plastic (8.5 total): tak
 M3_CLR = 3.4     # M3 clearance hole
 CB_D = 6.2       # counterbore for a 5.5 mm socket head
 CB_L = 3.2
-FIT = 0.1        # his rule
+FIT = 0.1        # his rule; right for the 16 mm bearing seat (coupon 2026-12-04: perfect)
+# Coupon result 2026-12-04: small round holes print about 0.18 mm under size on his H2C at 0.20 mm layers (a 5.10 bore
+# measured 4.90-4.94; his rod is 5.04). So a small bore that must SLIDE gets +0.3 over the measured part.
+ROD_D = 5.04     # MEASURED rod
+ROD_BORE = 5.35  # prints about 5.17: slides on the 5.04 rod, the set screw takes up the rest
+WIRE_BORE = 1.95 # 1/16 in (1.59) brass wire, same allowance
 
 
 def insert_hole(z_face, up=True, extra=1.5):
@@ -290,7 +295,7 @@ disc -= cyl(9.0, 0.4, DISC_Z - 0.01) - cyl(4.2, 1, DISC_Z - 0.5)   # relief ring
 HUB_Z, HUB_H, HUB_R = DISC_Z + p.disc_t, 14.0, 7.0   # 14 tall: 3.5 mm of plastic above the radial insert (12 left only 1.5)
 SET_Z = HUB_Z + 8.5             # the set screw sits above the crown's inner wall, so a hex key reaches it with the crown on
 disc += Pos(0, 0, HUB_Z) * (Cylinder(HUB_R, HUB_H, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.0, 0, 0) * Box(12, 20, 40))   # flat at x = 5 keys the cone
-disc -= cyl(2.5 + FIT / 2, p.disc_t + HUB_H + 3, DISC_Z - 1.5)       # 5.1 bore for the 5 mm rod (his +0.1 rule)
+disc -= cyl(ROD_BORE / 2, p.disc_t + HUB_H + 3, DISC_Z - 1.5)       # 5.35 bore for the 5.04 rod (see ROD_BORE)
 disc -= Pos(0, 2.0, SET_Z) * Rot(-90, 0, 0) * Cylinder(INS_D / 2, HUB_R, align=(Align.CENTER, Align.CENTER, Align.MIN))   # radial insert
 # REST position: the exit sits midway between two pockets (each overlaps the slot by only ~5 mm, too small for a bean).
 # Firmware: after the beam sees the last bean, turn on 22.5 deg and stop there.
@@ -310,7 +315,7 @@ for k in range(3):
     cone += Rot(0, 0, 120 * k) * Pos(0, 0, ARM_Z) * Rot(0, 0, -20) * Pos(16 + 13, 0, 0) * Box(26, 3, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))
 cone -= Pos(0, 0, cone_z - 0.01) * (Cylinder(HUB_R + 0.2, HUB_H + 0.4, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, 0) * Box(12, 20, 40))
 cone -= Pos(0, 0, cone_z + HUB_H + 0.39) * Cone(HUB_R + 0.2, 0.85, 6.6, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, cone_z) * Box(12, 20, 40)   # pointed roof over the hub bore: no flat ceiling to bridge
-cone -= cyl(0.85, 16, cone_z + 34 - 15)                     # 1/16 in brass wire, glued
+cone -= cyl(WIRE_BORE / 2, 16, cone_z + 34 - 15)                     # 1/16 in brass wire, glued
 keep("cone", REST * cone)
 
 # ---------------- crown: jar collar + tube seat + guard, one gold part ----------------
@@ -443,18 +448,29 @@ keep("bee_wings", Pos(1, 0, BZ + 8) * (Pos(0, 6, 0) * Rot(25, 0, 15) * wing + Po
 # One small block with every fit that matters, so a 20-minute print answers the tolerance questions before a long one.
 coupon = Box(74, 30, 9.5, align=(Align.MIN, Align.CENTER, Align.MIN))
 coupon -= Pos(12, 0, 4.5) * cyl(8.0 + FIT / 2, 6) + Pos(12, 0, -1) * cyl(5.5, 12)                 # 625 seat 16.1, on its shoulder
-coupon -= Pos(27, 7, -1) * cyl(2.5 + FIT / 2, 12)                                                  # 5.1 bore for the rod
+coupon -= Pos(27, 7, -1) * cyl(ROD_BORE / 2, 12)                                                  # 5.1 bore for the rod
 coupon -= Pos(27, -7, 9.5 - INS_L - 1.5) * cyl(INS_D / 2, 10)                                      # insert hole 4.0 x 6.5
 coupon -= Pos(37, 7, -1) * cyl(M3_CLR / 2, 12) + Pos(37, 7, 9.5 - CB_L) * cyl(CB_D / 2, 5)         # M3 clearance + counterbore
 coupon -= Pos(37, -7, -1) * cyl(2.8, 12)                                                           # 5.6 hole for the break-beam dome
 coupon -= Pos(52, 0, -1) * Rot(0, 0, 90) * extrude(SlotCenterToCenter(POCKET_L - POCKET_W, POCKET_W), 12)   # one bean pocket
 coupon -= Pos(66, 0, -0.01) * Box(_ly, _lx, 6.0, align=(Align.CENTER, Align.CENTER, Align.MIN)) + Pos(66, 0, -1) * cyl(2.5, 12)   # LED pocket (from below) + light hole
-# spacer ring for each break-beam module (print 2). MEASURED 2026-12-03: the LED is 5.0 across and stands 5.7 proud, with
-# an 8 x 0.75 collar at its base. With this ring between the collar and the chute's 2 mm wall, the LED's tip ends flush
-# with the inside of the duct (nothing for a bean to catch on) and the module has a flat seat to glue to.
-SPACER_T = 5.7 - 0.75 - 2.0
-spacer = cyl(6.0, SPACER_T) - cyl(2.8, SPACER_T + 2, -1)
-EXTRA = {"test_coupon": coupon, "sensor_spacer": spacer}
+# saddle for each break-beam module (print 2), replacing the plain spacer ring (his ask 2026-12-04: the ring left the
+# module hanging on a blob of hot glue). MEASURED: LED 5.0 across, 5.7 proud, with an 8 x 0.75 collar; housing 10.1 wide
+# x 20 long x 8.05 deep. FROM HIS PHOTO (not calipers, +-0.5): the LED is about 5 mm from one end of the housing.
+# The saddle glues flat to the chute's side wall; the module's whole face sits on it between two fences, the collar in
+# a shallow recess, so the LED's tip ends flush with the inside of the 2 mm wall. Open at both ends, so the LED's
+# exact position along the housing does not matter.
+SAD_T = 5.7 - 2.0                     # collar seat + housing seat: the housing's face is 0.75 behind the collar's
+saddle = Pos(5.0, 0, 0) * Box(24.0, 14.5, SAD_T, align=(Align.CENTER, Align.CENTER, Align.MIN))             # LED hole 7 mm from one end
+for sy in (-1, 1):
+    saddle += Pos(5.0, sy * (10.1 / 2 + 0.2 + 1.0), SAD_T) * Box(24.0, 2.0, 4.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+saddle -= cyl(2.8, SAD_T + 2, -1)                                    # 5.6 hole (coupon: fits)
+saddle -= cyl(4.3, 0.8 + 0.01, SAD_T - 0.8)                          # recess for the 8 x 0.75 collar
+# rod-bore test: three bores for the 5.04 rod, 5.25 / 5.35 / 5.45, smallest at the notched end
+bore_test = Box(36, 12, 8, align=(Align.MIN, Align.CENTER, Align.MIN)) - Pos(0, 0, -1) * Box(2, 4, 12, align=(Align.CENTER, Align.CENTER, Align.MIN))
+for k, d in enumerate((5.25, 5.35, 5.45)):
+    bore_test -= Pos(8 + 10 * k, 0, -1) * cyl(d / 2, 12)
+EXTRA = {"test_coupon": coupon, "sensor_saddle": saddle, "rod_bore_test": bore_test}
 
 # pairs that touch or nest on purpose (a fit, not a clash)
 SKIP = {frozenset(x) for x in [

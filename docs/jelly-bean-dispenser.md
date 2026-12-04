@@ -330,3 +330,9 @@ motion-check.json).
   diameter and position.
 - **Break-beam LED measured (2026-12-03):** 5.0 mm across, with an 8 x 0.75 mm collar at its base. The 5.6 hole stays.
   New part sensor_spacer (x2, 12 dia x 2.95): sits between the collar and the chute wall so the LED tip is flush inside.
+- **Fit coupon results (2026-12-04, H2C, 0.20 mm):** bearing seat 16.1, insert hole 4.0, M3 clearance/counterbore, 5.6
+  LED hole and the 16.6 x 10.9 bean pocket are all right (no two beans would stand in the pocket). The 5.1 rod bore
+  printed 4.90-4.94 and his rod is 5.04: small holes print about 0.18 under, so sliding small bores get +0.3 (rod bore
+  5.35, wire bore 1.95). Spacer rings replaced by sensor_saddle (his ask: less hot glue; LED position ~5 mm from the
+  housing's end read off his photo). Print files: print-2 (rod test + saddles), print-3 and print-4 (mechanism).
+  Open: what he meant about the LED bead pocket's depth.
