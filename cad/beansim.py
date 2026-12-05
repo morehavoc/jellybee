@@ -13,6 +13,7 @@ SPEED = float(argv[4]) if len(argv) > 4 else 90.0
 SEED = int(argv[5]) if len(argv) > 5 else 1
 RENDER = (argv[6] != '0') if len(argv) > 6 else True
 TAG = argv[7] if len(argv) > 7 else 'beansim'
+FRIC = float(os.environ.get('JB_FRICTION', '0.35'))     # bean-to-everything friction (0.35 is a guess; candy shells may be stickier)
 os.makedirs(out, exist_ok=True)
 meta = json.load(open(os.path.join(src, 'meta.json')))
 pp = meta['params']
@@ -41,7 +42,7 @@ def load(n, kinematic=False):
     bpy.ops.rigidbody.object_add(type='PASSIVE')
     rb = o.rigid_body
     rb.collision_shape = 'MESH'; rb.mesh_source = 'BASE'
-    rb.friction = 0.35; rb.restitution = 0.15
+    rb.friction = FRIC; rb.restitution = 0.15
     rb.use_margin = True; rb.collision_margin = 0.02
     rb.kinematic = kinematic
     return o
@@ -104,7 +105,7 @@ for o in beans:
     o.select_set(True)
     bpy.ops.rigidbody.object_add(type='ACTIVE')
     rb = o.rigid_body
-    rb.collision_shape = 'CONVEX_HULL'; rb.mass = 1.1e-3; rb.friction = 0.35; rb.restitution = 0.15
+    rb.collision_shape = 'CONVEX_HULL'; rb.mass = 1.1e-3; rb.friction = FRIC; rb.restitution = 0.15
     rb.use_margin = True; rb.collision_margin = 0.02
     rb.use_deactivation = False
     rb.linear_damping = 0.02; rb.angular_damping = 0.05
@@ -162,6 +163,46 @@ DISC_TOP = meta['disc_z'] + pp['disc_t']
 EXA = math.radians(pp['exit_deg'])
 GUARD_Z = meta['guard_z']
 GH = math.radians(meta.get('guard_half_deg', 24))
+# ---- pinch detector (added 2026-12-05 after his real test showed a jam the first version could not see) ----
+# The disc and cone are driven at a fixed speed with unlimited force, so a bean caught between a moving part and a
+# fixed part is simply pushed into both. That squeeze is the trace of a real jam: a bean that is more than PINCH_MM
+# inside a MOVING part and more than PINCH_MM inside a FIXED part at the same moment is counted as a pinch.
+from mathutils.bvhtree import BVHTree
+PINCH_MM = 0.7
+def _bvh(name):
+    me = bpy.data.objects[name].data
+    return BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+BV_FIXED = {n: _bvh(n) for n in ('trim_crown', 'deck')}
+BV_MOVING = {n: _bvh(n) for n in ('cone', 'disc')}
+_DIRS = [Vector(d).normalized() for d in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1),(.7,.7,0),(-.7,.7,0),(.7,-.7,0),(-.7,-.7,0),
+                                             (.7,0,.7),(-.7,0,.7),(.7,0,-.7),(-.7,0,-.7),(0,.7,.7),(0,-.7,.7),(0,.7,-.7),(0,-.7,-.7))]
+def _depth(bvh, pts):
+    worst = 0.0
+    for q in pts:
+        loc, nrm, idx, dist = bvh.find_nearest(q, 6.0)
+        if loc is not None and (q - loc).dot(nrm) < 0 and dist > worst: worst = dist
+    return worst
+pinch_now = {}      # bean -> (start time, moving part, fixed part, worst depth)
+pinches = []
+def check_pinches(t):
+    inv = {n: bpy.data.objects[n].matrix_world.inverted() for n in BV_MOVING}
+    seen = set()
+    for o in beans:
+        p = o.matrix_world.translation
+        if state[o.name] != 'in' or p.z > GUARD_Z + 30 or p.z < DISC_TOP - 12: continue
+        mw = o.matrix_world
+        pts = [mw @ d for d in _DIRS]                         # points on the bean's surface (unit sphere scaled by the bean)
+        df = max(((_depth(bv, pts), n) for n, bv in BV_FIXED.items()))
+        if df[0] < PINCH_MM: continue
+        dm = max(((_depth(bv, [inv[n] @ q for q in pts]), n) for n, bv in BV_MOVING.items()))
+        if dm[0] < PINCH_MM: continue
+        seen.add(o.name)
+        st = pinch_now.get(o.name)
+        pinch_now[o.name] = (st[0] if st else t, dm[1], df[1], max(min(df[0], dm[0]), st[3] if st else 0))
+    for name in [k for k in pinch_now if k not in seen]:
+        st = pinch_now.pop(name)
+        pinches.append(dict(start=round(st[0], 2), seconds=round(t - st[0], 2), moving=st[1], fixed=st[2], depth_mm=round(st[3], 2)))
+
 forced = set()      # beans carried under the guard while sticking up out of their pocket (a real guard would stop these)
 state = {o.name: 'in' for o in beans}
 drops = []
@@ -181,6 +222,7 @@ for f in range(sc.frame_start, sc.frame_end + 1):
                 m = o.matrix_world.to_3x3().normalized(); sx, sy, sz = o.scale
                 top = p.z + math.sqrt((sx * m[2][0]) ** 2 + (sy * m[2][1]) ** 2 + (sz * m[2][2]) ** 2)
                 if top > GUARD_Z + 0.6: forced.add(o.name)   # the bean's top is inside the guard: a real guard would stop it
+    if f % 3 == 0 and t > 0: check_pinches(t)
     if RENDER and f % 4 == 0 and t > -0.3:
         for v in VIEWS:
             set_view(v)
@@ -208,7 +250,9 @@ for d in run:
     i = round((pp['exit_deg'] + SPEED * d) / 45.0) - k0
     counts[max(0, min(npass, i))] += 1
 hist = {str(k): counts.count(k) for k in sorted(set(counts))}
-res = dict(beans=NB, seconds=SECS, deg_per_s=SPEED, seed=SEED, dropped_while_settling=len([d for d in drops if d <= 0]),
-           dropped_while_turning=len(run), pocket_passes=npass, beans_per_pass_histogram=hist, beans_per_pass=counts, drop_times=drops, ended=end, forced_under_guard=len(forced))
+res = dict(friction=FRIC, beans=NB, seconds=SECS, deg_per_s=SPEED, seed=SEED, dropped_while_settling=len([d for d in drops if d <= 0]),
+           dropped_while_turning=len(run), pocket_passes=npass, beans_per_pass_histogram=hist, beans_per_pass=counts, drop_times=drops, ended=end, forced_under_guard=len(forced),
+           pinches=len(pinches) + len(pinch_now), pinch_seconds=round(sum(x['seconds'] for x in pinches), 2), pinch_list=pinches[:60],
+           pinch_by_pair={k: sum(1 for x in pinches if x['moving'] + '/' + x['fixed'] == k) for k in set(x['moving'] + '/' + x['fixed'] for x in pinches)})
 json.dump(res, open(os.path.join(out, TAG + '.json'), 'w'), indent=1)
-print(json.dumps({k: v for k, v in res.items() if k != 'drop_times'}, indent=1))
+print(json.dumps({k: v for k, v in res.items() if k not in ('drop_times', 'pinch_list')}, indent=1))

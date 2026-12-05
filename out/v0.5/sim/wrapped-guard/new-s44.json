@@ -1,0 +1,246 @@
+{
+ "beans": 150,
+ "seconds": 8.0,
+ "deg_per_s": 90.0,
+ "seed": 44,
+ "dropped_while_settling": 0,
+ "dropped_while_turning": 15,
+ "pocket_passes": 16,
+ "beans_per_pass_histogram": {
+  "0": 2,
+  "1": 15
+ },
+ "beans_per_pass": [
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "drop_times": [
+  0.675,
+  1.175,
+  1.675,
+  2.183,
+  2.675,
+  3.175,
+  3.683,
+  4.183,
+  4.675,
+  5.167,
+  5.675,
+  6.183,
+  6.683,
+  7.175,
+  7.683
+ ],
+ "ended": {
+  "dish": 15,
+  "tube": 135,
+  "chute_or_spout": 0,
+  "under_disc": 0,
+  "elsewhere": 0
+ },
+ "forced_under_guard": 0,
+ "pinches": 26,
+ "pinch_seconds": 1.01,
+ "pinch_list": [
+  {
+   "start": 1.02,
+   "seconds": 0.02,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 1.9
+  },
+  {
+   "start": 1.23,
+   "seconds": 0.02,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.4
+  },
+  {
+   "start": 1.27,
+   "seconds": 0.08,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 5.35
+  },
+  {
+   "start": 1.35,
+   "seconds": 0.07,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.39
+  },
+  {
+   "start": 1.75,
+   "seconds": 0.02,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 1.0
+  },
+  {
+   "start": 1.85,
+   "seconds": 0.02,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.8
+  },
+  {
+   "start": 2.62,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 3.04
+  },
+  {
+   "start": 2.95,
+   "seconds": 0.02,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 5.32
+  },
+  {
+   "start": 3.38,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 3.7
+  },
+  {
+   "start": 3.83,
+   "seconds": 0.02,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 1.98
+  },
+  {
+   "start": 3.9,
+   "seconds": 0.05,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 3.52
+  },
+  {
+   "start": 5.45,
+   "seconds": 0.02,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 5.02
+  },
+  {
+   "start": 5.72,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.85
+  },
+  {
+   "start": 5.8,
+   "seconds": 0.05,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.78
+  },
+  {
+   "start": 5.92,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.07
+  },
+  {
+   "start": 6.07,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 3.62
+  },
+  {
+   "start": 6.4,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.92
+  },
+  {
+   "start": 6.6,
+   "seconds": 0.15,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 3.03
+  },
+  {
+   "start": 7.0,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 4.49
+  },
+  {
+   "start": 7.0,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 3.79
+  },
+  {
+   "start": 7.22,
+   "seconds": 0.08,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 4.56
+  },
+  {
+   "start": 7.32,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.66
+  },
+  {
+   "start": 7.32,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 1.15
+  },
+  {
+   "start": 7.45,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 0.87
+  },
+  {
+   "start": 7.5,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 2.72
+  },
+  {
+   "start": 7.53,
+   "seconds": 0.03,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 1.39
+  }
+ ],
+ "pinch_by_pair": {
+  "cone/trim_crown": 26
+ }
+}

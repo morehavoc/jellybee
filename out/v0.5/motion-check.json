@@ -1,0 +1,13 @@
+{
+ "step": 5.0,
+ "overlaps": [],
+ "min_gaps": {
+  "disc/trim_crown": 0.8,
+  "disc/deck": 0.8,
+  "cone/trim_crown": 2.22,
+  "cone/glass_tube": 23.19,
+  "coupler/deck": 2.5,
+  "coupler/chute": 17.5,
+  "coupler/motor_mount": 7.79
+ }
+}

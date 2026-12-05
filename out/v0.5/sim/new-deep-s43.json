@@ -1,0 +1,70 @@
+{
+ "beans": 300,
+ "seconds": 8.0,
+ "deg_per_s": 90.0,
+ "seed": 43,
+ "dropped_while_settling": 0,
+ "dropped_while_turning": 14,
+ "pocket_passes": 16,
+ "beans_per_pass_histogram": {
+  "0": 3,
+  "1": 14
+ },
+ "beans_per_pass": [
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "drop_times": [
+  1.183,
+  1.675,
+  2.183,
+  2.683,
+  3.167,
+  3.683,
+  4.183,
+  4.675,
+  5.175,
+  5.675,
+  6.167,
+  6.683,
+  7.183,
+  7.683
+ ],
+ "ended": {
+  "dish": 14,
+  "tube": 286,
+  "chute_or_spout": 0,
+  "under_disc": 0,
+  "elsewhere": 0
+ },
+ "forced_under_guard": 0,
+ "pinches": 1,
+ "pinch_seconds": 0.02,
+ "pinch_list": [
+  {
+   "start": 1.6,
+   "seconds": 0.02,
+   "moving": "cone",
+   "fixed": "trim_crown",
+   "depth_mm": 5.52
+  }
+ ],
+ "pinch_by_pair": {
+  "cone/trim_crown": 1
+ }
+}

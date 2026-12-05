@@ -344,3 +344,21 @@ motion-check.json).
   files/jelly-bean-dispenser/wiring/); bench-test firmware in Loose/scripts/jellybee-firmware/bench (serial console:
   `d N`, `run N`, `r`, `p`, `s X`...). Compiles; not run on hardware. For the test build he wants to spare inserts: 3
   are enough (hub + 2 hanger pillars), see ASSEMBLY.md.
+
+## First test with real beans, and CAD v0.5 (2026-12-05)
+His hand test of the printed v0.4 mechanism: pretty good, with some jams. Every jam was a bean caught between an
+agitator arm and the edge of the guard. He broke the arms off and it ran much better. Not yet tested with a full tube.
+- **His calls:** no agitator arms; make the cone's ribs triangles so a bean rides up them; make the guard a ramp from
+  each end with a peak in the middle so beans roll off.
+- **v0.5** (Loose/files/jelly-bean-dispenser/cad/v0.5; only `cone` and `trim_crown` changed, print-5-cone-and-crown.3mf):
+  arms gone; 4 triangular ribs (7 wide, 2.8 proud); guard top ramps from 1.5 mm at each end to a 17 mm peak over the
+  exit; plain cylindrical inner face at r 27. Assembly order unchanged (crown, then cone). A variant whose inner face
+  followed the cone was tried and dropped: in simulation the ribs scissored beans against it about 30 times a run.
+- **Why the simulation missed the jam (honest):** it drives the disc and cone at a fixed speed with unlimited force, so
+  a wedged bean is shoved through, not stopped; and its beans are smooth ellipsoids with a guessed friction that slip
+  out where real candy locks. I added a pinch detector (a bean pressed into a moving and a fixed part at once). Run on
+  the as-printed parts it still did NOT reproduce his arm jam (0, 0 and 1 brief pinch in three runs). So: the simulation
+  is useful for comparing pocket and guard geometry (doubles, fill, the chute), and is not a jam predictor. Real beans
+  are the test for jams.
+- Sticky-bean runs (friction 0.7) did not reproduce the arm jam either; details in cad/v0.5/sim/README.md. The print
+  file also carries `cone_smooth` (no ribs) as a spare to try if a rib nips a bean against the guard.

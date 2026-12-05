@@ -25,3 +25,5 @@ from build123d import Rot
 E, P_ = J.EXTRA, J.parts
 plate("print-2-rod-test-and-saddles.3mf", [("rod_bore_test", bed(E["rod_bore_test"], 0, 0)), ("sensor_saddle_1", bed(E["sensor_saddle"], -8, 22)), ("sensor_saddle_2", bed(E["sensor_saddle"], -8, 42))])
 # the mechanism plate (all six parts on one bed) is made by pack_plate.py
+# v0.5: only the cone and the crown changed after the first bean test
+plate("print-5-cone-and-crown.3mf", [("trim_crown", bed(P_["trim_crown"], -45, 0)), ("cone", bed(P_["cone"], 65, -32)), ("cone_smooth", bed(E["cone_smooth"], 65, 32))])

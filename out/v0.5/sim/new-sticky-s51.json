@@ -1,0 +1,74 @@
+{
+ "friction": 0.7,
+ "beans": 150,
+ "seconds": 8.0,
+ "deg_per_s": 90.0,
+ "seed": 51,
+ "dropped_while_settling": 0,
+ "dropped_while_turning": 16,
+ "pocket_passes": 16,
+ "beans_per_pass_histogram": {
+  "0": 3,
+  "1": 12,
+  "2": 2
+ },
+ "beans_per_pass": [
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  1
+ ],
+ "drop_times": [
+  1.192,
+  1.692,
+  2.125,
+  2.2,
+  2.7,
+  3.2,
+  3.7,
+  4.192,
+  4.692,
+  5.192,
+  5.692,
+  6.183,
+  6.692,
+  7.175,
+  7.292,
+  7.7
+ ],
+ "ended": {
+  "dish": 16,
+  "tube": 134,
+  "chute_or_spout": 0,
+  "under_disc": 0,
+  "elsewhere": 0
+ },
+ "forced_under_guard": 0,
+ "pinches": 1,
+ "pinch_seconds": 0.02,
+ "pinch_list": [
+  {
+   "start": 1.77,
+   "seconds": 0.02,
+   "moving": "disc",
+   "fixed": "deck",
+   "depth_mm": 0.87
+  }
+ ],
+ "pinch_by_pair": {
+  "disc/deck": 1
+ }
+}

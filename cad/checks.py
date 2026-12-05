@@ -56,7 +56,7 @@ print("3. TOOL ACCESS")
 below = ["motor_mount", "motor", "chute", "sensor_beam", "coupler", "trim_plinth"]
 for i, (x, y) in enumerate(J.POSTS): test(f"post screw {i+1} (from top, crown on)", driver(x, y, J.TOP + 0.5), ["trim_crown", "disc", "cone"])
 for i, (x, y) in enumerate(J.HANGERS): test(f"hanger screw {i+1} (from top, crown off)", driver(x, y, J.TOP + 0.5), ["disc"])
-for i, (x, y) in enumerate(J.CROWN_SCREWS): test(f"crown screw {i+1} (from top)", driver(x, y, J.CROWN_TOP + 0.5), ["disc", "cone"])
+for i, (x, y) in enumerate(J.CROWN_SCREWS): test(f"crown screw {i+1} (from top)", driver(x, y, J.CROWN_TOP + 0.5), ["disc", "cone", "trim_crown"])
 for i, (x, y) in enumerate(J.CHUTE_SCREWS): test(f"chute screw {i+1} (from below, motor hung)", driver(x, y, J.DECK_B - 3.5, up=False, L=70), ["motor_mount", "motor", "chute", "sensor_beam", "coupler"])
 for i, (sx, sy) in enumerate([(a, b) for a in (-1, 1) for b in (-1, 1)]):
     t = J.MOT * driver(sx * 15.5, sy * 15.5, J.m_top + J.PL_T + 3.2, L=30, r=1.6)      # 2.5 mm hex key shaft above the screw head
@@ -81,7 +81,7 @@ module = ["deck", "motor_mount", "motor", "coupler", "shaft", "chute", "sensor_b
 sweep("deck module onto the posts, no shell (bench build)", module, ["trim_plinth", "pcb_main", "pcb_pd_trigger"])
 sweep("shell (with speaker + eight) over the posts onto the tray", ["shell", "speaker", "diffuser_lemniscate"], ["trim_plinth", "pcb_main", "pcb_pd_trigger"])
 sweep("deck module into the shell (final build)", module, ["shell", "speaker", "diffuser_lemniscate", "trim_plinth", "pcb_main"])
-sweep("crown down over the disc", ["trim_crown"], ["disc", "deck"], range(2, 30, 2))
+sweep("crown down over the disc", ["trim_crown"], ["disc", "deck"], range(2, 40, 2))
 sweep("cone down over the hub (crown on)", ["cone"], ["disc", "trim_crown"], range(2, 40, 2))
 sweep("disc down onto the rod (crown off)", ["disc"], ["deck", "bearing_625"], range(2, 30, 2))
 

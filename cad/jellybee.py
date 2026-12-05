@@ -1,4 +1,4 @@
-"""Jellybee v0.4: parametric model of the jelly bean dispenser base (build123d).
+"""Jellybee v0.5: parametric model of the jelly bean dispenser base (build123d).
 
 Run:  .venv/bin/python jellybee.py [out_dir]
 Writes one STL per part + jellybee_v0_4.step (assembly) + meta.json into out_dir.
@@ -17,7 +17,7 @@ v0.4 layout (why it differs from v0.3):
 import math, os, sys, json
 from build123d import *
 
-VERSION = "v0.4"
+VERSION = "v0.5"
 OUT = sys.argv[1] if len(sys.argv) > 1 and __name__ == "__main__" else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../files/jelly-bean-dispenser/cad/" + VERSION)
 
 # ---------------- PARAMS ----------------
@@ -310,14 +310,25 @@ GUARD_GAP = 1.0
 GUARD_Z = DISC_Z + p.disc_t + GUARD_GAP                     # underside of the guard, 1.0 above the disc (was 0.8)
 GUARD_TOP = GUARD_Z + p.guard_h
 cone = Pos(0, 0, cone_z) * Cone(23, 4, 34, align=(Align.CENTER, Align.CENTER, Align.MIN))
-for k in range(4):              # 4 ridges up the cone (break arches)
-    cone += Rot(0, 0, 90 * k + 22.5) * Pos(13.5 + 1.0, 0, cone_z + 17) * Rot(0, -math.degrees(math.atan2(19, 34)), 0) * Box(2.4, 2.4, 36)
-ARM_Z = GUARD_TOP + 1.5         # 3 sweep arms just above the guard, swept back 20 deg: they clear beans off the guard's top
-for k in range(3):
-    cone += Rot(0, 0, 120 * k) * Pos(0, 0, ARM_Z) * Rot(0, 0, -20) * Pos(16 + 13, 0, 0) * Box(26, 3, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))
+# v0.5, from his first test with real beans (2026-12-05): the three sweep arms are GONE. A bean jammed between an arm
+# and the edge of the guard; with the arms broken off it ran much better. The 4 ribs stay but are triangles
+# (7 wide, 2 proud, about 30 deg faces) so a bean rides up and over a rib; a square rib could catch one.
+ARMS = os.environ.get("JB_ARMS", "0") == "1"
+_rib = extrude(Polygon((-1.0, -3.5), (-1.0, 3.5), (2.0, 0.0), align=None), amount=18, both=True)
+cone_plain = cone                                        # the same cone with no ribs at all: a spare to try if a rib ever nips a bean
+for k in range(4):
+    cone += Rot(0, 0, 90 * k + 22.5) * Pos(13.5 + 0.8, 0, cone_z + 17) * Rot(0, -math.degrees(math.atan2(19, 34)), 0) * _rib
+cone = cone & cyl(60, 34.0, cone_z)                      # trim the ribs flush with the cone's base and top
+ARM_Z = GUARD_TOP + 1.5
+if ARMS:
+    for k in range(3):
+        cone += Rot(0, 0, 120 * k) * Pos(0, 0, ARM_Z) * Rot(0, 0, -20) * Pos(16 + 13, 0, 0) * Box(26, 3, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))
 cone -= Pos(0, 0, cone_z - 0.01) * (Cylinder(HUB_R + 0.2, HUB_H + 0.4, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, 0) * Box(12, 20, 40))
 cone -= Pos(0, 0, cone_z + HUB_H + 0.39) * Cone(HUB_R + 0.2, 0.85, 6.6, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, cone_z) * Box(12, 20, 40)   # pointed roof over the hub bore: no flat ceiling to bridge
 cone -= cyl(WIRE_BORE / 2, 16, cone_z + 34 - 15)                     # 1/16 in brass wire, glued
+cone_plain -= Pos(0, 0, cone_z - 0.01) * (Cylinder(HUB_R + 0.2, HUB_H + 0.4, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, 0) * Box(12, 20, 40))
+cone_plain -= Pos(0, 0, cone_z + HUB_H + 0.39) * Cone(HUB_R + 0.2, 0.85, 6.6, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, cone_z) * Box(12, 20, 40)   # pointed roof over the hub bore: no flat ceiling to bridge
+cone_plain -= cyl(WIRE_BORE / 2, 16, cone_z + 34 - 15)                     # 1/16 in brass wire, glued
 keep("cone", REST * cone)
 
 # ---------------- crown: jar collar + tube seat + guard, one gold part ----------------
@@ -336,14 +347,31 @@ crown -= Pos(0, 0, CROWN_TOP - 2.0) * (Cone(REC_R, REC_R + 2.0, 2.01, align=(Ali
 # stay covered until its trailing end has left the slot. Otherwise the pile pours through the pocket into the exit
 # (the v0.3 guard, +-24 deg, did exactly that in simulation: two beans from half the pockets). So: >= 46 deg each side.
 G_HALF = math.radians(float(os.environ.get("JB_GUARD_HALF", "50")))
-G_IN = p.pocket_r - POCKET_W / 2 - 3.2                      # 25.35: just outside the cone's foot (r 23)
-guard = cyl(REC_R + 1.0, p.guard_h, GUARD_Z) - cyl(G_IN, p.guard_h + 1, GUARD_Z - 0.5)
+G_IN = p.pocket_r - POCKET_W / 2 - 1.5                      # 27.05: covers the pockets, clear of the cone's ribs
+G_OUT = REC_R + 1.7                                         # 46.5: inside the tube (ID 95.9) above the crown's wall
 wedge = extrude(Polygon((0, 0), (80 * math.cos(ex_ang - G_HALF), 80 * math.sin(ex_ang - G_HALF)),
                         (80 * math.cos(ex_ang + G_HALF), 80 * math.sin(ex_ang + G_HALF)), align=None), 400)
-guard = guard & wedge
-# chamfer the leading (upstream, +angle) bottom edge so a bean standing on end is tipped over, not sheared
-if GUARD_CHAMFER:
-    guard -= Pos(0, 0, GUARD_Z) * Rot(0, 0, math.degrees(ex_ang + G_HALF)) * Pos(36, 0, 0) * Rot(45, 0, 0) * Box(30, 6.4, 6.4)
+# v0.5 (his idea 2026-12-05): the guard's top is a ramp up from each end to a peak over the exit, so beans roll off it
+# and nothing can be pinched against a square end. Flat underside as before. Ends 1.5 mm thick, peak 17 mm.
+G_NOSE, G_PEAK = 1.5, 17.0
+RAMP = os.environ.get("JB_RAMP", "1") == "1"
+if RAMP:
+    secs = []
+    n = 20
+    for i_ in range(n + 1):
+        th = ex_ang - G_HALF + 2 * G_HALF * i_ / n
+        h = G_NOSE + (G_PEAK - G_NOSE) * (1 - abs(2.0 * i_ / n - 1))
+        pl = Plane(origin=(0, 0, 0), x_dir=(math.cos(th), math.sin(th), 0), z_dir=(-math.sin(th), math.cos(th), 0))   # local y = -Z
+        secs.append((pl * Polygon((5.0, -GUARD_Z), (G_OUT + 2, -GUARD_Z), (G_OUT + 2, -(GUARD_Z + h)), (5.0, -(GUARD_Z + h)), align=None)).face())
+    # Inner face: a plain cylinder at G_IN. (Tried 2026-12-05: an inner face that follows the cone 4 mm off, to leave no
+    # trench. In simulation the ribs then scissored beans against the ramp's inner edge about 30 times a run, against 0-1
+    # with this plain face, so it was dropped. JB_WRAP=1 rebuilds that variant.)
+    if os.environ.get("JB_WRAP", "0") == "1":
+        guard = loft(secs, ruled=True) & (cyl(G_OUT, 60, GUARD_Z - 1) - Pos(0, 0, cone_z) * Cone(23 + 4.0, 4 + 4.0, 34, align=(Align.CENTER, Align.CENTER, Align.MIN)) - cyl(8.0, 40, cone_z + 33))
+    else:
+        guard = loft(secs, ruled=True) & (cyl(G_OUT, 60, GUARD_Z - 1) - cyl(G_IN, 62, GUARD_Z - 2))
+else:
+    guard = (cyl(REC_R + 1.0, p.guard_h, GUARD_Z) - cyl(p.pocket_r - POCKET_W / 2 - 3.2, p.guard_h + 1, GUARD_Z - 0.5)) & wedge
 crown += guard
 for a in LED_ANGLES:                                        # light holes from the deck's LEDs up to the tube's edge
     crown -= Rot(0, 0, a) * Pos(LED_R, 0, 0) * cyl(2.5, TUBE_Z - TOP + 2, TOP - 1)
@@ -475,7 +503,7 @@ saddle -= cyl(4.3, 0.8 + 0.01, SAD_T - 0.8)                          # recess fo
 bore_test = Box(36, 12, 8, align=(Align.MIN, Align.CENTER, Align.MIN)) - Pos(0, 0, -1) * Box(2, 4, 12, align=(Align.CENTER, Align.CENTER, Align.MIN))
 for k, d in enumerate((5.25, 5.35, 5.45)):
     bore_test -= Pos(8 + 10 * k, 0, -1) * cyl(d / 2, 12)
-EXTRA = {"test_coupon": coupon, "sensor_saddle": saddle, "rod_bore_test": bore_test}
+EXTRA = {"test_coupon": coupon, "sensor_saddle": saddle, "rod_bore_test": bore_test, "cone_smooth": REST * cone_plain}
 
 # pairs that touch or nest on purpose (a fit, not a clash)
 SKIP = {frozenset(x) for x in [
@@ -518,7 +546,7 @@ def main():
                 os.path.join(OUT, "jellybee_" + VERSION.replace(".", "_") + ".step"))
     vols = {n: round(s.volume / 1000, 1) for n, s in parts.items()}
     meta = dict(version=VERSION, params=P, fill_z=fill_z, top=TOP, beans_r=t_in, cone_z=cone_z, dish=[dish_c.X, dish_c.Y], exit=[c0.X, c0.Y],
-                clashes=clashes, solids=solids, volume_cm3=vols, tube_z=TUBE_Z, guard_z=GUARD_Z, guard_half_deg=math.degrees(G_HALF), pocket=[POCKET_L, POCKET_W], leadin=LEADIN, guard_chamfer=GUARD_CHAMFER, disc_z=DISC_Z, rod_len=ROD_L,
+                clashes=clashes, solids=solids, volume_cm3=vols, tube_z=TUBE_Z, guard_z=GUARD_Z, guard_half_deg=math.degrees(G_HALF), pocket=[POCKET_L, POCKET_W], leadin=LEADIN, guard_chamfer=GUARD_CHAMFER, arms=ARMS, ramp=RAMP, disc_z=DISC_Z, rod_len=ROD_L,
                 tube_capacity_ml=round(math.pi * t_in ** 2 * (p.tube_h - 3) / 1000))
     json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in meta.items() if k != "params"}, indent=1))
