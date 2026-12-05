@@ -68,3 +68,9 @@ softens around 55 °C). The bean path stays PLA Pure.
 ## Ordered 2026-11-29
 He ordered the parts on Amazon and the filament from Bambu. The Amazon confirmation lists 13 items arriving Tue Dec 1, and
 one item each on Dec 5 and Dec 7. The Bambu order confirmation wasn't in his mail yet.
+
+## Update 2026-12-04: motor drivers delayed, replacement listing
+The 2-pack ordered on 11-29 (B08SMDY3SQ) is delayed; Amazon now shows Dec 16-21 for that listing. Same part, in stock,
+sold by BIGTREETECH, Prime delivery next day when checked 2026-12-04 20:52 PT (not signed in, so the date is Amazon's
+general estimate): [1 pc, $9.99](https://www.amazon.com/dp/B07ZPV4HFP) or [4 pcs, $22.99](https://www.amazon.com/dp/B07ZPYKL46).
+Not ordered; his call.
