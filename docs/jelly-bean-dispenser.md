@@ -340,3 +340,7 @@ motion-check.json).
   flat along the underside, a blob of hot glue over the back holds it. The figure-eight pockets stay 3 mm (his earlier call).
 - **Rod-bore test (2026-12-04):** 5.35 confirmed (spins freely with a little play); 5.25 slightly tight. Sensor saddles
   fit. Mechanism plates print-3 and print-4 are cleared to print (any PLA, a test).
+- **Wiring and bench firmware (2026-12-04):** pin map and wiring plan in Loose/notes/jellybee-wiring.md (diagram in
+  files/jelly-bean-dispenser/wiring/); bench-test firmware in Loose/scripts/jellybee-firmware/bench (serial console:
+  `d N`, `run N`, `r`, `p`, `s X`...). Compiles; not run on hardware. For the test build he wants to spare inserts: 3
+  are enough (hub + 2 hanger pillars), see ASSEMBLY.md.

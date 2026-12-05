@@ -34,3 +34,14 @@ hot glue, a small saw or Dremel for the rod.
   the crown and the disc is open.
 - **Disc off:** crown off first (the guard overlaps the disc), then loosen the set screw.
 - **Electronics:** undo the 3 post screws and lift the deck module out. The board is on the tray below.
+
+## Test build with few inserts (the test parts get reprinted)
+Only three inserts are needed to run the mechanism test; they can be recovered afterwards (heat the insert with the
+iron and pull it out with a screw threaded into it).
+- **Disc hub: 1 insert.** The set screw drives the disc, so this one has to be real.
+- **Motor hanger: 2 inserts, in two pillars diagonally opposite.** Drop plain screws through the other two holes as
+  locating pins.
+- **Crown: none.** Drop its three screws through as loose pins; they stop it turning or sliding, and the tube and
+  beans hold it down. If a jam lifts it, press it back.
+- **Chute: none.** A dab of hot glue at each end of its flange, or tape. Hot glue peels off PLA cleanly.
+- **Posts and shell: none.** The test runs without the tray: prop the deck on two stacks of books.

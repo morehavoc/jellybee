@@ -1,0 +1,82 @@
+# Jellybee wiring
+
+Thread t-770afzny. Written 2026-12-04. **Nothing here has been wired or powered yet**: it is the plan, from the parts'
+published pinouts. Check each connection against the board's own silkscreen before power goes on.
+
+Diagram of the bench test: Loose/files/jelly-bean-dispenser/wiring/bench-wiring.png
+
+## Pin map (XIAO ESP32-C6): the final machine
+All 11 header pins are used.
+
+| XIAO pin | GPIO | Goes to | Used in the bench test |
+|---|---|---|---|
+| D0 | 0 | Input-voltage sense (divider from the 9 V rail: 100 k to 9 V, 33 k to GND) | no |
+| D1 | 1 | Break-beam receiver, signal wire | **yes** |
+| D2 | 2 | LED string data (through a 330 ohm resistor) | no |
+| D3 | 21 | TMC2209 EN (LOW = motor on) | **yes** |
+| D4 | 22 | TMC2209 STEP | **yes** |
+| D5 | 23 | TMC2209 DIR | **yes** |
+| D6 | 16 (TX) | TMC2209 UART, through a 1 k resistor to the PDN/UART pin | no |
+| D7 | 17 (RX) | TMC2209 UART, straight to the PDN/UART pin | no |
+| D8 | 19 | Amp BCLK | no |
+| D9 | 20 | Amp LRC | no |
+| D10 | 18 | Amp DIN | no |
+| 3V3 | | TMC2209 VIO (logic supply), both break-beam modules' red wires | **yes** |
+| 5V | | From the buck converter in the final machine; from USB on the bench | |
+| GND | | Common ground with everything | **yes** |
+
+The UART pins let the firmware set the motor current (and cut it when idle) and read the driver's stall signal. The bench
+test does without: the current is set with the driver's little screw, and the firmware switches the driver off when idle.
+
+## Power
+- **Final:** USB-C PD trigger board set to 9 V -> TMC2209 VM (motor supply), and -> MP1584 buck set to 5.0 V -> XIAO 5V
+  pin, LED string 5 V, amp VIN. Set the buck to 5.0 V with a meter **before** connecting anything to it.
+- **Bench:** the XIAO runs from its own USB cable (that is also the serial console). The motor supply (9-12 V, 1.5 A or
+  more) goes only to the TMC2209's VM and GND. A bench supply or the PD trigger board both work.
+- Join the grounds: motor supply GND, driver GND and XIAO GND must all be connected.
+- Put a 100 uF (or larger) electrolytic capacitor across VM and GND right at the driver. Without it, voltage spikes
+  can kill the driver.
+- **Never plug or unplug the motor while the driver has power.** That is the other way these drivers die.
+
+## TMC2209 (BigTreeTech V1.3)
+| Driver pin | Goes to |
+|---|---|
+| VM, GND (motor side) | motor supply + and - (with the capacitor) |
+| VIO (may be marked VDD), GND (logic side) | XIAO 3V3, XIAO GND |
+| EN | XIAO D3 |
+| STEP | XIAO D4 |
+| DIR | XIAO D5 |
+| MS1, MS2 | leave unconnected: the board pulls them low, which should give 8 microsteps (1,600 steps per turn) |
+| PDN/UART | bench: leave unconnected. Final: D7 direct, D6 through 1 k |
+| M1A, M1B | one motor coil |
+| M2A, M2B | the other motor coil |
+
+- **Motor coils (17HS16-2004S1):** StepperOnline's usual colours are black + green for one coil and red + blue for the
+  other. Confirm with a meter: the two wires of one coil show a few ohms between them. If the motor only buzzes, a
+  coil pair is split across the two outputs. If it turns the wrong way, type `dir` in the console.
+- **Current:** set with the screw on the driver while measuring Vref (screw to GND). By BigTreeTech's formula the RMS
+  current is about 0.71 x Vref. Start at **Vref 1.4 V (about 1.0 A)**. If the disc stalls with a full tube, go up
+  towards 1.8 V (about 1.3 A). The motor is rated 2 A; lower runs cooler.
+- **Check the microstepping:** type `r`. The disc should make exactly one turn. If it makes a half or a quarter turn,
+  type `spr 3200` or `spr 6400` and try again.
+
+## Break-beam pair (Treedix, 3 wires each)
+- Both modules: red -> XIAO 3V3, black -> GND. Run them at 3.3 V so the signal can never put 5 V on a pin.
+- One of the two is the receiver; its white wire -> XIAO D1. The other's white wire is not used (if it has one that
+  does anything, leave it unconnected). To find the receiver: with both powered, the receiver's white wire changes
+  level when you block the beam; type `beam` in the console and wave a finger through. If nothing changes, swap which
+  white wire goes to D1.
+- The firmware uses the pin's built-in pull-up and learns the "clear" level at power-up, so it does not matter whether
+  the module pulls high or low. **Keep the beam clear when the board starts.**
+
+## LED string, amp (final machine only)
+- WS2812B fairy string: 5 V and GND from the buck, data from D2 through 330 ohm; a 470-1000 uF capacitor across 5 V and
+  GND at the start of the string. Firmware caps the LEDs at about 1.5 A.
+- MAX98357A: VIN 5 V, GND, BCLK D8, LRC D9, DIN D10, speaker on the screw terminals. Leave GAIN and SD unconnected.
+
+## Connectors, so the deck module lifts out
+Motor (4-pin, at the motor), break-beam pair (JST leads they came with), rim LEDs (3-pin JST), speaker (2-pin), figure-eight
+LEDs (3-pin JST). Leave about 10 cm of slack on each.
+
+## Not designed yet
+The hole-by-hole perfboard layout, and cable clips in the CAD. They come after the bench test.

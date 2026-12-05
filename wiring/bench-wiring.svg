@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="760" viewBox="0 0 1300 760" font-family="-apple-system,Helvetica,sans-serif" font-size="17">
+<rect width="100%" height="100%" fill="#fbf8f1"/>
+<text x="30" y="42" font-size="26" font-weight="600">Jellybee bench test: wiring</text>
+<text x="30" y="68" fill="#555">Plan from the parts' pinouts; not yet wired. Check against each board's silkscreen before power.</text>
+<g stroke="#222" stroke-width="2" fill="#fff">
+<rect x="60" y="250" width="230" height="330" rx="10" fill="#e9f2e6"/>
+<rect x="520" y="200" width="260" height="400" rx="10" fill="#e6ecf7"/>
+<rect x="1010" y="230" width="230" height="150" rx="10" fill="#eee"/>
+<rect x="1010" y="460" width="230" height="110" rx="10" fill="#fdf0d5"/>
+<rect x="60" y="110" width="230" height="90" rx="10" fill="#f3e6f2"/>
+<rect x="520" y="640" width="260" height="80" rx="10" fill="#f7e6e6"/>
+</g>
+<g font-weight="600" text-anchor="middle">
+<text x="175" y="282">XIAO ESP32-C6</text><text x="175" y="304" font-weight="400" fill="#555">(USB to the Mac)</text>
+<text x="650" y="232">TMC2209 driver</text>
+<text x="1125" y="262">NEMA 17 motor</text>
+<text x="1125" y="492">Motor supply 9-12 V</text>
+<text x="175" y="142">Break-beam pair</text><text x="175" y="166" font-weight="400" fill="#555">(across the chute)</text>
+<text x="650" y="672">100 µF capacitor</text><text x="650" y="696" font-weight="400" fill="#555">across VM and GND, at the driver</text>
+</g>
+<g>
+<text x="275" y="352" text-anchor="end">D3</text><text x="275" y="392" text-anchor="end">D4</text><text x="275" y="432" text-anchor="end">D5</text>
+<text x="275" y="482" text-anchor="end">3V3</text><text x="275" y="542" text-anchor="end">GND</text><text x="75" y="352">D1</text>
+<text x="535" y="352">EN</text><text x="535" y="392">STEP</text><text x="535" y="432">DIR</text><text x="535" y="482">VIO</text><text x="535" y="542">GND</text>
+<text x="765" y="282" text-anchor="end">M1A</text><text x="765" y="312" text-anchor="end">M1B</text><text x="765" y="342" text-anchor="end">M2A</text><text x="765" y="372" text-anchor="end">M2B</text>
+<text x="765" y="502" text-anchor="end">VM</text><text x="765" y="542" text-anchor="end">GND</text>
+<text x="1025" y="296">coil 1 (black, green)</text><text x="1025" y="356">coil 2 (red, blue)</text>
+<text x="1025" y="524">+</text><text x="1025" y="554">−</text>
+</g>
+<g fill="none" stroke-width="3">
+<path d="M290 346 H520" stroke="#2a7"/><path d="M290 386 H520" stroke="#27a"/><path d="M290 426 H520" stroke="#a72"/>
+<path d="M290 476 H520" stroke="#c33"/><path d="M290 536 H520" stroke="#222"/>
+<path d="M780 276 H1010 M780 306 H1010" stroke="#555"/><path d="M780 336 H1010 M780 366 H1010" stroke="#b33"/>
+<path d="M780 496 H900 V518 H1010" stroke="#c33"/><path d="M780 536 H900 V548 H1010" stroke="#222"/>
+<path d="M650 600 V640" stroke="#222"/>
+<path d="M60 346 H30 V180 H110 V200" stroke="#888"/>
+<path d="M175 200 V250" stroke="#c33"/><path d="M215 200 V250" stroke="#222"/>
+</g>
+<g fill="#555" font-size="15">
+<text x="300" y="338">EN</text><text x="300" y="378">STEP</text><text x="300" y="418">DIR</text><text x="300" y="468">3.3 V logic supply</text><text x="300" y="528">ground (all grounds joined)</text>
+<text x="20" y="232">white (receiver) → D1</text><text x="180" y="232">red → 3V3   black → GND</text>
+<text x="790" y="484">motor supply only goes here</text>
+</g>
+<text x="520" y="130" font-size="16" fill="#a00">Never plug or unplug the motor with power on.</text>
+<text x="520" y="156" font-size="16" fill="#a00">MS1, MS2 and PDN/UART on the driver: leave unconnected.</text>
+</svg>
