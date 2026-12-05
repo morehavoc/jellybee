@@ -31,8 +31,9 @@ test does without: the current is set with the driver's little screw, and the fi
 ## Power
 - **Final:** USB-C PD trigger board set to 9 V -> TMC2209 VM (motor supply), and -> MP1584 buck set to 5.0 V -> XIAO 5V
   pin, LED string 5 V, amp VIN. Set the buck to 5.0 V with a meter **before** connecting anything to it.
-- **Bench:** the XIAO runs from its own USB cable (that is also the serial console). The motor supply (9-12 V, 1.5 A or
-  more) goes only to the TMC2209's VM and GND. A bench supply or the PD trigger board both work.
+- **Bench:** the XIAO runs from its own USB cable (that is also the serial console). The motor supply goes only to the
+  TMC2209's VM and GND. Use the bench supply set to **9.0 V with the current limit at 2.0 A**: the same voltage and budget
+  as the real machine (his call, 2026-12-04). Note what the supply shows while the disc turns under a full tube.
 - Join the grounds: motor supply GND, driver GND and XIAO GND must all be connected.
 - Put a 100 uF (or larger) electrolytic capacitor across VM and GND right at the driver. Without it, voltage spikes
   can kill the driver.

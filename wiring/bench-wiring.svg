@@ -14,7 +14,7 @@
 <text x="175" y="282">XIAO ESP32-C6</text><text x="175" y="304" font-weight="400" fill="#555">(USB to the Mac)</text>
 <text x="650" y="232">TMC2209 driver</text>
 <text x="1125" y="262">NEMA 17 motor</text>
-<text x="1125" y="492">Motor supply 9-12 V</text>
+<text x="1125" y="492">Bench supply: 9.0 V, 2 A limit</text>
 <text x="175" y="142">Break-beam pair</text><text x="175" y="166" font-weight="400" fill="#555">(across the chute)</text>
 <text x="650" y="672">100 µF capacitor</text><text x="650" y="696" font-weight="400" fill="#555">across VM and GND, at the driver</text>
 </g>
