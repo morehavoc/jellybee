@@ -74,3 +74,4 @@ The 2-pack ordered on 11-29 (B08SMDY3SQ) is delayed; Amazon now shows Dec 16-21 
 sold by BIGTREETECH, Prime delivery next day when checked 2026-12-04 20:52 PT (not signed in, so the date is Amazon's
 general estimate): [1 pc, $9.99](https://www.amazon.com/dp/B07ZPV4HFP) or [4 pcs, $22.99](https://www.amazon.com/dp/B07ZPYKL46).
 Not ordered; his call.
+He ordered the 4-pack (B07ZPYKL46, $22.99) on 2026-12-04; due 12-05. Budget: YouTube category in YNAB.
