@@ -362,3 +362,8 @@ agitator arm and the edge of the guard. He broke the arms off and it ran much be
   are the test for jams.
 - Sticky-bean runs (friction 0.7) did not reproduce the arm jam either; details in cad/v0.5/sim/README.md. The print
   file also carries `cone_smooth` (no ribs) as a spare to try if a rib nips a bean against the guard.
+- **Second hand test (2026-12-05 evening, printed v0.5 cone with triangular ribs + ramped guard):** a whole bag in the
+  tube, hand-turned: no jams at all ("the cone with the triangles on it is perfect"). With only a few beans: one jam,
+  cleared by reversing a little and going forward. His plan: detect the stop, wait, back up, shimmy, go forward. Drivers
+  arrived 12-05. Next (12-06): wire the motor and driver, drive it, add the beam sensors; then print everything and do
+  integration testing. Bench firmware v0.2 un-jams from the beam (see jellybee-wiring.md, Jam detection).

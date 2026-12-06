@@ -48,7 +48,7 @@ test does without: the current is set with the driver's little screw, and the fi
 | STEP | XIAO D4 |
 | DIR | XIAO D5 |
 | MS1, MS2 | leave unconnected: the board pulls them low, which should give 8 microsteps (1,600 steps per turn) |
-| PDN/UART | bench: leave unconnected. Final: D7 direct, D6 through 1 k |
+| PDN/UART | bench: leave unconnected to start. Optional second step (and the final machine): D7 direct, D6 through 1 k |
 | M1A, M1B | one motor coil |
 | M2A, M2B | the other motor coil |
 
@@ -81,3 +81,15 @@ LEDs (3-pin JST). Leave about 10 cm of slack on each.
 
 ## Not designed yet
 The hole-by-hole perfboard layout, and cable clips in the CAD. They come after the bench test.
+
+## Jam detection (2026-12-05, after his full-bag hand test)
+- A stepper's current does **not** jump when it stalls: the driver holds the coil current constant either way, and the
+  motor just skips steps. So "watch the current" does not work the way it does for a DC motor.
+- **Primary method (no extra parts):** the beam. If the disc has turned 3 pockets and no bean has fallen, the firmware
+  stops, backs up 20 degrees, shimmies three times and goes forward again; after 3 tries it reports "empty or jammed".
+  This is in bench firmware v0.2 (`dry N` sets the pocket count).
+- **To try on the bench:** the TMC2209's own load reading (StallGuard) over the UART wires (`uart`, then `sg`). It
+  senses load from the motor's back-voltage, which is weak at our slow speed (about 10 rpm), so it may not show a stall
+  clearly. The `sg` command prints the reading so we can see.
+- **If neither is enough:** a magnet on the disc and a hall sensor in the deck would tell the firmware directly
+  whether the disc turned. Not designed.

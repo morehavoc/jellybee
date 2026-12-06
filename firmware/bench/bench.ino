@@ -1,4 +1,4 @@
-// Jellybee bench-test firmware (v0.1): turn the metering disc from the motor and count beans through the break-beam.
+// Jellybee bench-test firmware (v0.2): turn the metering disc from the motor and count beans through the break-beam.
 // Board: Seeed XIAO ESP32-C6 (arduino-esp32 core 3.x, FQBN esp32:esp32:XIAO_ESP32C6). Serial console at 115200 over USB.
 // No WiFi, no LEDs, no sound: this is only for testing the mechanism. Wiring: Loose/notes/jellybee-wiring.md.
 //
@@ -11,21 +11,32 @@
 //   park N   extra steps after the last bean before stopping (default 40)
 //   j        un-jam: back 20 degrees, forward 20 degrees      beam   show the beam for 5 s
 //   stop     stop now                    cfg    show the settings      zero   clear the totals
+//   dry N    pockets with no bean before it assumes a jam and un-jams itself (default 3; up to 3 tries)
+// Optional, only if the driver's UART is wired (D6 through 1 k and D7 direct, both to PDN/UART):
+//   uart     connect to the driver       cur N  motor current in mA RMS (e.g. cur 1000)
+//   sg       one turn, printing the driver's load reading (StallGuard) so we can see if a stall shows up
 
 #include <Arduino.h>
+#include <TMCStepper.h>
 
 const int PIN_BEAM = D1;   // break-beam receiver output
 const int PIN_EN   = D3;   // TMC2209 EN (LOW = motor on)
 const int PIN_STEP = D4;
 const int PIN_DIR  = D5;
 
+const int PIN_UART_TX = D6;   // optional: through 1 k to the driver's PDN/UART
+const int PIN_UART_RX = D7;   // optional: straight to the driver's PDN/UART
+TMC2209Stepper driver(&Serial1, 0.11f, 0);   // BigTreeTech V1.3: 0.11 ohm sense resistors, address 0 (MS1/MS2 unconnected)
+bool uartOk = false;
+
 const int POCKETS = 8;
+int  dryPockets = 3;                 // this many pockets with no bean = assume a jam
+bool wentDry = false;
 long   stepsPerRev = 1600;
 float  degPerSec   = 60.0;
 bool   dirFlip     = false;
 long   parkSteps   = 40;
 const unsigned long MIN_BEAN_US  = 1500;      // shorter blips are noise
-const unsigned long NO_BEAN_MS   = 12000;     // "empty or jammed" if nothing falls for this long while turning
 
 // ---- beam: the interrupt only records edges; the main loop turns them into beans ----
 volatile unsigned long edgeT[32];
@@ -82,31 +93,78 @@ int turn(long steps, int stopAfterBeans = 0) {
   bool fwd = steps >= 0; long n = labs(steps);
   digitalWrite(PIN_DIR, (fwd ^ dirFlip) ? HIGH : LOW);
   motor(true);
-  unsigned long cruise = stepIntervalUs(), iv = cruise * 4, lastBean = millis();
-  int got = 0;
+  unsigned long cruise = stepIntervalUs(), iv = cruise * 4;
+  long sinceBean = 0, dryLimit = (long)dryPockets * stepsPerRev / POCKETS;
+  int got = 0; wentDry = false;
   for (long i = 0; i < n && !stopFlag; i++) {
     digitalWrite(PIN_STEP, HIGH); delayMicroseconds(4); digitalWrite(PIN_STEP, LOW);
     stepPos += fwd ? 1 : -1;
     if (iv > cruise) iv -= (iv - cruise) / 12 + 1;           // ramp up
     unsigned long t0 = micros();
-    while (micros() - t0 < iv) { int b = newBeans(); if (b) { got += b; lastBean = millis(); } }
+    sinceBean++;
+    while (micros() - t0 < iv) { int b = newBeans(); if (b) { got += b; sinceBean = 0; } }
     if ((i & 63) == 0) pollStop();
     if (stopAfterBeans && got >= stopAfterBeans) break;
-    if (stopAfterBeans && millis() - lastBean > NO_BEAN_MS) { Serial.println("  no bean for 12 s: empty or jammed"); break; }
+    if (stopAfterBeans && fwd && sinceBean > dryLimit) { wentDry = true; break; }
   }
   return got;
 }
 
 void finish() { delay(400); newBeans(); motor(false); stopFlag = false; }   // let a falling bean pass the beam, then motor off
 
+// Un-jam, the way it worked by hand (2026-12-05): stop, back up a little, shimmy, go forward again.
+int unjam() {
+  Serial.println("  no bean for a while: un-jamming (back, shimmy, forward)");
+  motor(false); delay(300);
+  long d20 = stepsPerRev / 18, d8 = stepsPerRev / 45;
+  int got = turn(-d20);
+  for (int k = 0; k < 3 && !stopFlag; k++) { got += turn(d8); got += turn(-d8); }
+  return got;
+}
+
 void dispense(int want) {
   Serial.printf("dispensing %d\n", want);
   unsigned long before = beans;
-  turn(stepsPerRev * 50L, want);                 // up to 50 turns; stops at the count, a jam, or a key press
-  turn(parkSteps);                               // park with the exit between two pockets
+  int tries = 0;
+  while ((long)(beans - before) < want && !stopFlag) {
+    turn(stepsPerRev * 50L, want - (int)(beans - before));     // stops at the count, when it runs dry, or on a key press
+    if (!wentDry) break;
+    if (++tries > 3) { Serial.println("  still nothing after 3 un-jams: empty, or properly jammed"); break; }
+    unjam();
+  }
+  if ((long)(beans - before) >= want) turn(parkSteps);         // park with the exit between two pockets
   finish();
   long got = beans - before;
-  Serial.printf("asked %d, counted %ld%s\n", want, got, got == want ? "" : got > want ? "  (over: a double on the last pocket)" : "  (short)");
+  Serial.printf("asked %d, counted %ld%s%s\n", want, got, got == want ? "" : got > want ? "  (over: a double on the last pocket)" : "  (short)",
+                tries ? "  [un-jammed on the way]" : "");
+}
+
+// ---- optional driver UART: set the current, read the load (StallGuard) ----
+void uartConnect() {
+  Serial1.begin(115200, SERIAL_8N1, PIN_UART_RX, PIN_UART_TX);
+  delay(50);
+  driver.begin();
+  uint8_t r = driver.test_connection();          // 0 = ok
+  uartOk = (r == 0);
+  if (!uartOk) { Serial.printf("driver UART: no answer (code %u). Check D6 -> 1 k -> PDN/UART and D7 -> PDN/UART, and that the driver has motor power.\n", r); return; }
+  driver.toff(4); driver.microsteps(8); driver.pwm_autoscale(true); driver.en_spreadCycle(false);   // quiet mode: StallGuard only works in it
+  driver.rms_current(1000); driver.TCOOLTHRS(0xFFFFF); driver.SGTHRS(0);
+  stepsPerRev = 1600;
+  Serial.println("driver UART ok: quiet mode, 8 microsteps, 1000 mA. The current screw is now ignored.");
+}
+
+void sgTurn() {
+  if (!uartOk) { Serial.println("type uart first"); return; }
+  Serial.printf("one turn at %.0f deg/s; load reading every 0.1 s (lower = more load). Hold the disc partway to see it change.\n", degPerSec);
+  digitalWrite(PIN_DIR, dirFlip ? LOW : HIGH); motor(true);
+  unsigned long iv = stepIntervalUs(), lastPrint = millis(); uint32_t mn = 1023, mx = 0;
+  for (long i = 0; i < stepsPerRev && !stopFlag; i++) {
+    digitalWrite(PIN_STEP, HIGH); delayMicroseconds(4); digitalWrite(PIN_STEP, LOW); stepPos++;
+    unsigned long t0 = micros(); while (micros() - t0 < iv) newBeans();
+    if (millis() - lastPrint >= 100) { lastPrint = millis(); uint16_t v = driver.SG_RESULT(); mn = min<uint32_t>(mn, v); mx = max<uint32_t>(mx, v); Serial.printf("  %u\n", v); pollStop(); }
+  }
+  finish();
+  Serial.printf("load reading: lowest %lu, highest %lu\n", (unsigned long)mn, (unsigned long)mx);
 }
 
 void runPockets(int n) {
@@ -123,8 +181,8 @@ void runPockets(int n) {
 }
 
 void showCfg() {
-  Serial.printf("speed %.0f deg/s, %ld steps/turn, park %ld steps, direction %s, beam idle level %s, totals: %lu beans (%lu long)\n",
-                degPerSec, stepsPerRev, parkSteps, dirFlip ? "flipped" : "normal", idleLevel ? "HIGH" : "LOW", beans, longBeans);
+  Serial.printf("speed %.0f deg/s, %ld steps/turn, park %ld steps, un-jam after %d dry pockets, driver UART %s, direction %s, beam idle level %s, totals: %lu beans (%lu long)\n",
+                degPerSec, stepsPerRev, parkSteps, dryPockets, uartOk ? "on" : "off", dirFlip ? "flipped" : "normal", idleLevel ? "HIGH" : "LOW", beans, longBeans);
 }
 
 void setup() {
@@ -160,7 +218,11 @@ void loop() {
   else if (cmd == "j") { turn(-stepsPerRev / 18); turn(stepsPerRev / 18); finish(); Serial.println("un-jam done"); }
   else if (cmd == "beam") { unsigned long t = millis(); int last = -1; while (millis() - t < 5000) { int v = digitalRead(PIN_BEAM); if (v != last) { Serial.println(v == idleLevel ? "clear" : "BLOCKED"); last = v; } } edgeTail = edgeHead; inBean = false; }
   else if (cmd == "zero") { beans = longBeans = 0; beanDurSum = beanDurN = 0; showCfg(); }
+  else if (cmd == "dry") { if (arg >= 1) dryPockets = (int)arg; showCfg(); }
+  else if (cmd == "uart") uartConnect();
+  else if (cmd == "cur") { if (uartOk && arg >= 200 && arg <= 1600) { driver.rms_current((uint16_t)arg); Serial.printf("current %d mA\n", (int)arg); } else Serial.println("type uart first; 200 to 1600 mA"); }
+  else if (cmd == "sg") sgTurn();
   else if (cmd == "cfg") showCfg();
   else if (cmd == "stop") { motor(false); Serial.println("stopped"); }
-  else Serial.println("commands: d N | run N | p | r | s X | spr N | park N | dir | j | beam | zero | cfg | stop");
+  else Serial.println("commands: d N | run N | p | r | s X | spr N | park N | dry N | dir | j | beam | zero | cfg | stop | uart | cur N | sg");
 }
