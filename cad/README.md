@@ -38,3 +38,4 @@ Checks and review (added for v0.4):
   holds for the 16 mm bearing seat, but a small bore that must slide gets +0.3 over the measured part (`ROD_BORE`).
 - `pack_plate.py`: packs parts onto one bed by their true outlines (shapely) and writes one 3MF plus a layout picture. He wants
   the fewest plates possible: pack by shape and rotation before saying parts need two plates (2026-12-04).
+- `filament.sh <stl_dir>`: filament per part in grams from real slices (PrusaSlicer command line, generic 0.2 mm / 15% profile).

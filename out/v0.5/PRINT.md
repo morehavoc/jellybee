@@ -27,6 +27,23 @@ Bearing seat 16.1: perfect. Insert hole 4.0: perfect. M3 clearance and counterbo
 Bean pocket 16.6 x 10.9: every bean fits flat, no two would stand in it. Rod bore 5.1: **too small** (printed 4.90-4.94,
 rod is 5.04), now 5.35. LED bead pocket: too deep (the wires had to be bent hard); now 2 mm deep, for locating only, hot glue over the back.
 
+## Filament needed (sliced 2026-12-06)
+Real slices of the v0.5 parts with PrusaSlicer's command line (0.2 mm layers, 2 walls, 15% infill, PLA). The H2C's own
+slice will differ a little. Not included: purge waste from the two-colour shell print, and failed prints.
+
+| Filament | Parts | Grams |
+|---|---|---|
+| Silk+ Gold | tray 136, crown 73 (with supports), dish 17 | **226** |
+| Matte Charcoal | shell | **140** |
+| PLA Pure Absolute Black | deck 100, chute 14 | **114** |
+| PLA Pure Apricot | disc 25, cone 11 | **36** |
+| White (any PLA) | figure eight | **12** |
+| Any PLA (hidden parts) | motor hanger 22, two sensor saddles 3 | **25** |
+| Bee: Yellow / Black / White | body 2, stripes 3, wings 1 | **6** |
+| **Total** | | **about 560** |
+
+No Matte Terracotta is used anywhere in the design.
+
 ## Parts
 | Part | Filament | Size | Print orientation | Supports | Hardware / notes |
 |---|---|---|---|---|---|
