@@ -66,8 +66,9 @@ test does without: the current is set with the driver's little screw, and the fi
 | M1A, M1B | one motor coil |
 | M2A, M2B | the other motor coil |
 
-- **Motor coils (17HS16-2004S1):** StepperOnline's usual colours are black + green for one coil and red + blue for the
-  other. Confirm with a meter: the two wires of one coil show a few ohms between them. If the motor only buzzes, a
+- **Motor coils (17HS16-2004S1), from StepperOnline's product page (read 2026-12-08):** A+ black, A- green, B+ red,
+  B- blue; 1.3 ohm per phase. So black + green are one coil and red + blue the other. The page does not give the order of
+  the colours across the 4-pin connector, so wire by colour, not by position. Confirm with a meter: the two wires of one coil show a few ohms between them. If the motor only buzzes, a
   coil pair is split across the two outputs. If it turns the wrong way, type `dir` in the console.
 - **Current:** set with the screw on the driver while measuring Vref (screw to GND). By BigTreeTech's formula the RMS
   current is about 0.71 x Vref. Start at **Vref 1.4 V (about 1.0 A)**. If the disc stalls with a full tube, go up
@@ -107,3 +108,9 @@ The hole-by-hole perfboard layout, and cable clips in the CAD. They come after t
   clearly. The `sg` command prints the reading so we can see.
 - **If neither is enough:** a magnet on the disc and a hall sensor in the deck would tell the firmware directly
   whether the disc turned. Not designed.
+
+## Bench log
+- 2026-12-08: first powered moves (9 V, Vref 1.2 V) turned clockwise but rattled; at 30 deg/s it only rocked back and
+  forth; no speed was smooth, with firmware v0.2 or v0.3. That pattern points at the motor wiring (a coil pair split
+  across the driver's two outputs, or one coil wire not making contact), not at the firmware. Checks: coil pairs by
+  colour (black+green on M1A/M1B, red+blue on M2A/M2B), then breadboard contacts.
