@@ -1,11 +1,11 @@
-// Jellybee bench-test firmware (v0.2): turn the metering disc from the motor and count beans through the break-beam.
+// Jellybee bench-test firmware (v0.3): turn the metering disc from the motor and count beans through the break-beam.
 // Board: Seeed XIAO ESP32-C6 (arduino-esp32 core 3.x, FQBN esp32:esp32:XIAO_ESP32C6). Serial console at 115200 over USB.
 // No WiFi, no LEDs, no sound: this is only for testing the mechanism. Wiring: Loose/notes/jellybee-wiring.md.
 //
 // Commands (type one and press Enter):
 //   d N      dispense N beans: turn until N have been counted, then park between two pockets
 //   run N    turn N pockets and print how many beans each pocket gave (the same test as the simulation)
-//   p        advance one pocket          r      one full turn (check it really is one turn)
+//   p        advance one pocket          r      one full turn (check it really is one turn)      t N   turn N degrees
 //   s X      speed in degrees per second (default 60)        dir    flip the turning direction
 //   spr N    steps per turn (default 1600 = 200-step motor x 8 microsteps)
 //   park N   extra steps after the last bean before stopping (default 40)
@@ -61,7 +61,9 @@ void IRAM_ATTR beamISR() {
 long stepPos = 0;                    // total steps taken forward
 bool motorOn = false;
 unsigned long stepIntervalUs() { return (unsigned long)(1000000.0 / (degPerSec / 360.0 * stepsPerRev)); }
-void motor(bool on) { digitalWrite(PIN_EN, on ? LOW : HIGH); motorOn = on; if (on) delay(5); }
+// The driver tunes its quiet mode while standing still with current on, so give it 300 ms after switching on
+// before the first step (v0.2 waited 5 ms and the first real move rattled).
+void motor(bool on) { if (on && !motorOn) { digitalWrite(PIN_EN, LOW); delay(300); } if (!on) digitalWrite(PIN_EN, HIGH); motorOn = on; }
 
 bool stopFlag = false;
 void pollStop() {                    // any key during a move stops it
@@ -96,14 +98,15 @@ int turn(long steps, int stopAfterBeans = 0) {
   unsigned long cruise = stepIntervalUs(), iv = cruise * 4;
   long sinceBean = 0, dryLimit = (long)dryPockets * stepsPerRev / POCKETS;
   int got = 0; wentDry = false;
+  unsigned long tNext = micros(), lastPoll = millis();
   for (long i = 0; i < n && !stopFlag; i++) {
     digitalWrite(PIN_STEP, HIGH); delayMicroseconds(4); digitalWrite(PIN_STEP, LOW);
     stepPos += fwd ? 1 : -1;
     if (iv > cruise) iv -= (iv - cruise) / 12 + 1;           // ramp up
-    unsigned long t0 = micros();
+    tNext += iv;                                             // steps are scheduled on a fixed clock, so one slow loop cannot bunch them
     sinceBean++;
-    while (micros() - t0 < iv) { int b = newBeans(); if (b) { got += b; sinceBean = 0; } }
-    if ((i & 63) == 0) pollStop();
+    while ((long)(tNext - micros()) > 0) { int b = newBeans(); if (b) { got += b; sinceBean = 0; } }
+    if (millis() - lastPoll > 150) { lastPoll = millis(); pollStop(); }
     if (stopAfterBeans && got >= stopAfterBeans) break;
     if (stopAfterBeans && fwd && sinceBean > dryLimit) { wentDry = true; break; }
   }
@@ -210,6 +213,7 @@ void loop() {
   if (cmd == "d") dispense(max(1, (int)arg));
   else if (cmd == "run") runPockets(max(1, (int)arg));
   else if (cmd == "p") { int b = turn(stepsPerRev / POCKETS); finish(); Serial.printf("one pocket: %d bean(s)\n", b); }
+  else if (cmd == "t") { int b = turn((long)(arg / 360.0 * stepsPerRev)); finish(); Serial.printf("turned %.0f degrees: %d bean(s)\n", arg, b); }
   else if (cmd == "r") { int b = turn(stepsPerRev); finish(); Serial.printf("one turn: %d bean(s)\n", b); }
   else if (cmd == "s") { if (arg >= 5 && arg <= 720) degPerSec = arg; showCfg(); }
   else if (cmd == "spr") { if (arg >= 200) stepsPerRev = (long)arg; showCfg(); }

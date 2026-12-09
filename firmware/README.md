@@ -25,3 +25,7 @@ Next: the real firmware (WiFi setup, web page, REST, MCP, LEDs, chime, Beeminder
 
 Status 2026-12-08: bench v0.2 is flashed on the XIAO (ESP32-C6, MAC cc:8d:a2:f3:d5:cc, /dev/cu.usbmodem21101 on jaws-mini)
 and answers `cfg`. Motor not yet powered.
+
+Status 2026-12-08 (later): first powered turn (v0.2, 9 V, Vref 1.2 V) went clockwise but rattled. v0.3 flashed: waits
+300 ms after switching the driver on before stepping (StealthChop tunes at standstill), schedules steps on a fixed
+clock, polls serial by time, and adds `t N` (turn N degrees). Speed sweep 30/60/120/240 deg/s run; his observations pending.
