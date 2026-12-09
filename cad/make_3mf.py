@@ -27,3 +27,5 @@ plate("print-2-rod-test-and-saddles.3mf", [("rod_bore_test", bed(E["rod_bore_tes
 # the mechanism plate (all six parts on one bed) is made by pack_plate.py
 # v0.5: only the cone and the crown changed after the first bean test
 plate("print-5-cone-and-crown.3mf", [("trim_crown", bed(P_["trim_crown"], -45, 0)), ("cone", bed(P_["cone"], 65, -32)), ("cone_smooth", bed(E["cone_smooth"], 65, 32))])
+# v0.5b: chute with the beam holes lowered (2026-12-08)
+plate("print-6-chute-low-beam.3mf", [("chute", bed(P_["chute"], 0, 0, rot=Rot(90, 0, 0) * Rot(0, 0, -J.p.exit_deg)))])

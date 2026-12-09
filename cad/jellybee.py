@@ -401,7 +401,11 @@ for x, y in CHUTE_SCREWS:
     parts["deck"] = parts["deck"] - Pos(x, y, 0) * insert_hole(DECK_B, up=True, extra=1.5)
 # break-beam pair across the duct. Treedix modules MEASURED: 10.1 x 20 x 8.05 housing, 13.77 incl. the 5 mm LED dome
 BB_R = 64.0
-BB_Z = (floor_z(BB_R) + roof_z(BB_R)) / 2
+# Beam height. First bench run with beans (2026-12-08): beans fell but the beam counted none. The hole was at mid-height
+# (6.9 mm above the floor, lens 4.4-9.4), and a bean lying on the floor is only 8.5-9.4 thick, so light passed over it.
+# Now 4.0 mm above the floor (lens 1.5-6.5): any bean on the floor covers it.
+BEAM_UP = 4.0
+BB_Z = floor_z(BB_R) + BEAM_UP / math.cos(math.radians(p.chute_slope))
 _mod = Pos(0, HW + 5.7 + 8.05 / 2, 0) * Box(10.1, 8.05, 20) + Pos(0, HW + 5.7 / 2, 0) * Rot(90, 0, 0) * Cylinder(2.5, 5.7)
 bb = EXIT * Pos(BB_R, 0, BB_Z)
 keep("sensor_beam", bb * (_mod + Rot(0, 0, 180) * _mod))

@@ -123,3 +123,7 @@ The hole-by-hole perfboard layout, and cable clips in the CAD. They come after t
   between clear and blocked with a finger. The first diagram was at fault: it named the motor pins M1A/M1B/M2A/M2B,
   which are not the labels on his board (B2, B1, A1, A2), and showed coils, not a colour per pin. Diagram and table
   now give one colour per labelled pin, as proven on the bench.
+- 2026-12-08 (beans): `d 5` turned more than a full turn; he saw beans come out but the beam counted 0. A 30 s
+  counter-clockwise spin (five turns) also counted 0. Cause, from the model: the beam holes were at mid-height of the
+  duct (lens 4.4-9.4 mm above the floor) and a bean is 8.5-9.4 thick, so light passed over it. Chute changed: beam
+  centre 4.0 mm above the floor (print-6-chute-low-beam.3mf). Firmware v0.4: 6 dry pockets before it un-jams.

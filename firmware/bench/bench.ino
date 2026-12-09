@@ -1,4 +1,4 @@
-// Jellybee bench-test firmware (v0.3): turn the metering disc from the motor and count beans through the break-beam.
+// Jellybee bench-test firmware (v0.4): turn the metering disc from the motor and count beans through the break-beam.
 // Board: Seeed XIAO ESP32-C6 (arduino-esp32 core 3.x, FQBN esp32:esp32:XIAO_ESP32C6). Serial console at 115200 over USB.
 // No WiFi, no LEDs, no sound: this is only for testing the mechanism. Wiring: Loose/notes/jellybee-wiring.md.
 //
@@ -30,7 +30,7 @@ TMC2209Stepper driver(&Serial1, 0.11f, 0);   // BigTreeTech V1.3: 0.11 ohm sense
 bool uartOk = false;
 
 const int POCKETS = 8;
-int  dryPockets = 3;                 // this many pockets with no bean = assume a jam
+int  dryPockets = 6;                 // this many pockets with no bean = assume a jam (the 2-3 pockets under the guard start empty)
 bool wentDry = false;
 long   stepsPerRev = 1600;
 float  degPerSec   = 60.0;

@@ -367,3 +367,7 @@ agitator arm and the edge of the guard. He broke the arms off and it ran much be
   cleared by reversing a little and going forward. His plan: detect the stop, wait, back up, shimmy, go forward. Drivers
   arrived 12-05. Next (12-06): wire the motor and driver, drive it, add the beam sensors; then print everything and do
   integration testing. Bench firmware v0.2 un-jams from the beam (see jellybee-wiring.md, Jam detection).
+- **First motor-driven bench run (2026-12-08):** after fixing split motor coils (wiring sheet), the motor runs smooth and
+  quiet at 9 V. Beans dispense, but the break-beam counted none: its holes sat too high in the chute. Chute v0.5b lowers
+  the beam to 4.0 mm above the floor (cad/v0.5/print-6-chute-low-beam.3mf). He also wanted a counter-clockwise spin
+  tested; 30 s run done, his bean count pending.
