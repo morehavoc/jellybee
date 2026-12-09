@@ -46,14 +46,14 @@
 <text x="995" y="436">DIR</text>
 <text x="995" y="486">STEP</text>
 <text x="995" y="536">EN</text>
-<text x="1225" y="256" text-anchor="end">M1A</text>
-<text x="1225" y="296" text-anchor="end">M1B</text>
-<text x="1225" y="336" text-anchor="end">M2A</text>
-<text x="1225" y="376" text-anchor="end">M2B</text>
+<text x="1225" y="256" text-anchor="end">B2</text>
+<text x="1225" y="296" text-anchor="end">B1</text>
+<text x="1225" y="336" text-anchor="end">A1</text>
+<text x="1225" y="376" text-anchor="end">A2</text>
 <text x="1225" y="526" text-anchor="end">VM</text>
 <text x="1225" y="566" text-anchor="end">GND</text>
-<rect x="1420" y="220" width="240" height="180" rx="10" fill="#eee" stroke="#222" stroke-width="2"/><text x="1540" y="252" text-anchor="middle" font-weight="600">NEMA 17 motor</text>
-<text x="1435" y="296">coil 1 (black, green)</text><text x="1435" y="356">coil 2 (red, blue)</text>
+<rect x="1420" y="220" width="240" height="180" rx="10" fill="#eee" stroke="#222" stroke-width="2"/><text x="1590" y="246" text-anchor="middle" font-weight="600" font-size="15">NEMA 17 motor</text>
+<text x="1435" y="256" fill="#c33">red</text><text x="1435" y="296" fill="#27a">blue</text><text x="1435" y="336" fill="#2a7">green</text><text x="1435" y="376" fill="#222">black</text><text x="1650" y="276" text-anchor="end" font-size="14" fill="#555">red + blue = one coil</text><text x="1650" y="356" text-anchor="end" font-size="14" fill="#555">green + black = the other</text>
 <rect x="1420" y="470" width="240" height="130" rx="10" fill="#fdf0d5" stroke="#222" stroke-width="2"/><text x="1540" y="502" text-anchor="middle" font-weight="600">Bench supply</text><text x="1540" y="524" text-anchor="middle" fill="#555">9.0 V, 2 A limit</text>
 <text x="1435" y="556">+</text><text x="1435" y="586">−</text>
 <rect x="980" y="690" width="260" height="70" rx="10" fill="#f7e6e6" stroke="#222" stroke-width="2"/><text x="1110" y="720" text-anchor="middle" font-weight="600">100 µF capacitor</text><text x="1110" y="742" text-anchor="middle" fill="#555" font-size="15">across VM and GND, at the driver</text>
@@ -63,7 +63,7 @@
 <path d="M411 465 H360 V640 H900 V430 H980" stroke="#a72"/>
 <path d="M411 420 H330 V670 H920 V480 H980" stroke="#27a"/>
 <path d="M411 375 H300 V700 H940 V530 H980" stroke="#2a7"/>
-<path d="M1240 250 H1420 M1240 290 H1420" stroke="#555"/><path d="M1240 330 H1420 M1240 370 H1420" stroke="#b33"/>
+<path d="M1240 250 H1420" stroke="#c33"/><path d="M1240 290 H1420" stroke="#27a"/><path d="M1240 330 H1420" stroke="#2a7"/><path d="M1240 370 H1420" stroke="#222"/>
 <path d="M1240 520 H1330 V550 H1420" stroke="#c33"/><path d="M1240 560 H1330 V580 H1420" stroke="#222"/>
 <path d="M1110 640 V690" stroke="#222"/></g>
 <g font-size="15" fill="#555"><text x="700" y="277">GND → GND</text><text x="700" y="322">3V3 → VIO (logic supply)</text>

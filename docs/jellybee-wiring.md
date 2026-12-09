@@ -63,8 +63,10 @@ test does without: the current is set with the driver's little screw, and the fi
 | DIR | XIAO D5 |
 | MS1, MS2 | leave unconnected: the board pulls them low, which should give 8 microsteps (1,600 steps per turn) |
 | PDN/UART | bench: leave unconnected to start. Optional second step (and the final machine): D7 direct, D6 through 1 k |
-| M1A, M1B | one motor coil |
-| M2A, M2B | the other motor coil |
+| B2 | motor red |
+| B1 | motor blue |
+| A1 | motor green |
+| A2 | motor black |
 
 - **Motor coils (17HS16-2004S1), from StepperOnline's product page (read 2026-12-08):** A+ black, A- green, B+ red,
   B- blue; 1.3 ohm per phase. So black + green are one coil and red + blue the other. The page does not give the order of
@@ -114,3 +116,10 @@ The hole-by-hole perfboard layout, and cable clips in the CAD. They come after t
   forth; no speed was smooth, with firmware v0.2 or v0.3. That pattern points at the motor wiring (a coil pair split
   across the driver's two outputs, or one coil wire not making contact), not at the firmware. Checks: coil pairs by
   colour (black+green on M1A/M1B, red+blue on M2A/M2B), then breadboard contacts.
+- 2026-12-08: found it. His driver's motor pins are labelled B2, B1, A1, A2 (A1/A2 one output, B1/B2 the other). He had
+  B2 red, B1 black, A1 green, A2 blue: each output had one wire from each coil. Fix: swap black and blue, giving
+  B2 red, B1 blue, A1 green, A2 black.
+- 2026-12-08 (later): rewired as above, all four speeds smooth and quiet, clockwise. Beam sensor on D1 switches cleanly
+  between clear and blocked with a finger. The first diagram was at fault: it named the motor pins M1A/M1B/M2A/M2B,
+  which are not the labels on his board (B2, B1, A1, A2), and showed coils, not a colour per pin. Diagram and table
+  now give one colour per labelled pin, as proven on the bench.
