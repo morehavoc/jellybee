@@ -5,6 +5,20 @@ published pinouts. Check each connection against the board's own silkscreen befo
 
 Diagram of the bench test: Loose/files/jelly-bean-dispenser/wiring/bench-wiring.png
 
+## Where the pins are on the XIAO (top view)
+The top of the board has no pin labels. Hold it with the metal can and USB-C socket facing you, USB-C pointing up
+(checked against Seeed's front pinout drawing, 2026-12-08):
+
+| Left edge, from the USB end | Right edge, from the USB end |
+|---|---|
+| D0 | 5V |
+| D1 | GND |
+| D2 | 3V3 |
+| D3 | D10 |
+| D4 | D9 |
+| D5 | D8 |
+| D6 | D7 |
+
 ## Pin map (XIAO ESP32-C6): the final machine
 All 11 header pins are used.
 
