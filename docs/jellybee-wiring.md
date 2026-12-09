@@ -127,3 +127,5 @@ The hole-by-hole perfboard layout, and cable clips in the CAD. They come after t
   counter-clockwise spin (five turns) also counted 0. Cause, from the model: the beam holes were at mid-height of the
   duct (lens 4.4-9.4 mm above the floor) and a bean is 8.5-9.4 thick, so light passed over it. Chute changed: beam
   centre 4.0 mm above the floor (print-6-chute-low-beam.3mf). Firmware v0.4: 6 dry pockets before it un-jams.
+- 2026-12-08 (direction test, about 1.5 in of beans, 60 deg/s, 40 pockets each): 31 beans clockwise, 31 counter-clockwise,
+  no jams. Earlier counter-clockwise run with fewer beans: 39. Direction does not matter; staying clockwise.
