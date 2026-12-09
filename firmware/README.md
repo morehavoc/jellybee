@@ -19,3 +19,9 @@ Dependency: the `TMCStepper` library (`arduino-cli lib install TMCStepper`, 0.7.
 
 Next: the real firmware (WiFi setup, web page, REST, MCP, LEDs, chime, Beeminder webhook, OTA) per
 `Loose/notes/jelly-bean-dispenser.md`, once the bench test shows the mechanism works.
+
+- `console.py`: sends console commands over USB serial and prints the replies, so Jaws can drive the bench test when
+  the XIAO is plugged into jaws-mini: `uv run --with pyserial python console.py cfg "r@8"`.
+
+Status 2026-12-08: bench v0.2 is flashed on the XIAO (ESP32-C6, MAC cc:8d:a2:f3:d5:cc, /dev/cu.usbmodem21101 on jaws-mini)
+and answers `cfg`. Motor not yet powered.
