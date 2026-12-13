@@ -47,3 +47,4 @@ Run python3 combine.py after production.py to combine 11 and 12. Preserve placem
 
 ## Correction 2026-12-12
 Use print-11-12-PURE.3mf for the entire combined plate in PLA Pure Apricot. Disregard earlier GOLD labels and the old gold plate. Crown includes the guard. Dish receives beans. Tray incorporates the spout, so use PLA Pure there too unless redesigned.
+Run python3 exterior.py after generating the v0.6 STLs. Plates 13 and 14 each use one multipart object. Check colour mapping in Studio. If flattened, import the matching STLs together as parts of one object, preserving alignment. Use supports for both. Keep the bee socket clear.
