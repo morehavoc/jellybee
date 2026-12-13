@@ -21,4 +21,4 @@ def plate(file,rows):
 up=Rot(0,0,0)
 plate('print-10-black',[('deck',0,30,up),('chute',-44,-104,Rot(90,0,0)*Rot(0,0,-J.p.exit_deg))]+[(f'deck_cap_{i}',15+i*16,-97,Rot(180,0,0)) for i in range(1,4)])
 plate('print-11-apricot',[('disc',-32,0,up),('cone',46,0,up)])
-plate('print-12-gold',[('trim_crown',-42,0,up),('trim_dish',82,0,up)]+[(f'gold_cap_{i}',51+i*16,-53,up) for i in range(1,4)])
+plate('print-12-pure-apricot',[('trim_crown',-42,0,up),('trim_dish',82,0,up)]+[(f'gold_cap_{i}',51+i*16,-53,up) for i in range(1,4)])

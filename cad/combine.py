@@ -12,7 +12,7 @@ root=ET.Element(tag('model'),unit='millimeter')
 res=ET.SubElement(root,tag('resources'))
 build=ET.SubElement(root,tag('build'))
 boxes=[]
-for fil,src in enumerate(('print-11-apricot','print-12-gold'),1):
+for fil,src in enumerate(('print-11-apricot','print-12-pure-apricot'),1):
     with ZipFile(out/(src+'.3mf')) as f:
         model=ET.fromstring(f.read(path))
     for o in model.iter(tag('object')):
@@ -31,11 +31,11 @@ for fil,src in enumerate(('print-11-apricot','print-12-gold'),1):
         boxes.append((x,X,y,Y))
         num=str(len(boxes))
         o.attrib.clear()
-        o.attrib.update(id=num,type='model',name=('APRICOT ' if fil==1 else 'GOLD ')+n)
+        o.attrib.update(id=num,type='model',name='PURE APRICOT '+n.replace('gold_cap','crown_cap'))
         res.append(o)
         ET.SubElement(build,tag('item'),objectid=num)
         print(n,bounds)
 assert len(boxes)==7
-with ZipFile(out/'print-11-apricot.3mf') as src,ZipFile(out/'print-11-12-combined.3mf','w',ZIP_DEFLATED) as dst:
+with ZipFile(out/'print-11-apricot.3mf') as src,ZipFile(out/'print-11-12-PURE.3mf','w',ZIP_DEFLATED) as dst:
     for n in src.namelist():
         dst.writestr(n,ET.tostring(root,encoding='utf-8',xml_declaration=True) if n==path else src.read(n))
