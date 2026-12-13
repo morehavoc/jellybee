@@ -42,3 +42,4 @@ Checks and review (added for v0.4):
 - make_3mf.py also emits print-7-usbc-cradle-coupon.3mf (2026-12-12): tray-floor + PD cradle slice and shell-wall slice with the USB-C opening, cut from the real solids, for fitting the actual trigger board before the tray print.
 Run .venv/bin/python usb_coupon.py for the standalone v0.6 USB test in out/v0.6 (21 × 26.32 × 13 mm, flat, no supports). Main assembly is v0.6.
 Print 9 supersedes 8 for the optional USB lip check. Run .venv/bin/python usb_coupon.py. The full assembly is v0.6.
+Run .venv/bin/python production.py for v0.6 plates 10–12, geometry only. Load the objects together preserving placement. Black and Apricot run without supports. Gold requires build plate supports under the crown guard. Review the slicer preview before printing.
