@@ -1,7 +1,7 @@
-"""Jellybee v0.5: parametric model of the jelly bean dispenser base (build123d).
+"""Jellybee v0.6: parametric model of the jelly bean dispenser base (build123d).
 
 Run:  .venv/bin/python jellybee.py [out_dir]
-Writes one STL per part + jellybee_v0_4.step (assembly) + meta.json into out_dir.
+Writes one STL per part + jellybee_v0_6.step (assembly) + meta.json into out_dir.
 
 All sizes in mm. Jar, tube, beans, motor, coupler, sensors, speaker and LED beads are MEASURED (2026-11-29..12-02).
 
@@ -17,7 +17,7 @@ v0.4 layout (why it differs from v0.3):
 import math, os, sys, json
 from build123d import *
 
-VERSION = "v0.5"
+VERSION = "v0.6"
 OUT = sys.argv[1] if len(sys.argv) > 1 and __name__ == "__main__" else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../files/jelly-bean-dispenser/cad/" + VERSION)
 
 # ---------------- PARAMS ----------------
@@ -43,7 +43,7 @@ P = dict(
     # lemniscate window on the front face
     lem_a=40.0, lem_ribbon=5.0,
     # fairy-string LED bead (measured 9.3 x 5.5 x 4.5): plain pocket, hot-glued from behind
-    led_pocket=(10.0, 6.0, 3.0), lem_leds=20, rim_leds=18,
+    led_pocket=(10.5, 6.5, 2.0), lem_leds=15, rim_leds=16,
     # speaker (measured 39.9 OD x 21 deep, front rim ID 36)
     spk_d=39.9, spk_h=21.0,
     guard_h=6.0,
@@ -120,7 +120,7 @@ HANGERS = [polar(HANG_R, a) for a in (15, 105, 195, 285)]              # motor h
 CROWN_R = 54.65
 CROWN_SCREWS = [polar(CROWN_R, a) for a in (60, 180, 300)]
 LED_R = p.tube_od / 2 - p.tube_wall / 2
-LED_ANGLES = [10 + 20 * k for k in range(p.rim_leds)]
+LED_ANGLES = [10 + 20 * k for k in range(p.rim_leds)] # leave 330 and 350 clear for chute and flange
 
 # ---------------- tray (gold plinth): floor + rim, 3 posts, board standoffs, PD cradle, spout ----------------
 # Prints as it stands (flat bottom on the bed, no supports). The shell stands on the rim.
@@ -149,14 +149,18 @@ for dx in (-23, 23):
 keep("pcb_main", BRD * Pos(50, 0, BRD_Z) * (Box(50, 70, 1.6, align=(Align.CENTER, Align.CENTER, Align.MIN))
                                             + Pos(0, 0, 1.6) * Box(44, 62, 12, align=(Align.CENTER, Align.CENTER, Align.MIN))))
 # PD trigger board cradle at the back; its USB-C lines up with the opening in the shell
-PD_Y = IN_AP - 11.5 - 0.6
-cradle = Pos(0, PD_Y, TRAY_F - 0.5) * Box(17, 23.4, CR_Z + 5.4 - TRAY_F + 0.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
-cradle -= Pos(0, PD_Y, CR_Z + 4) * Box(11.5 + 0.4, 27, 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN))     # board slot
-cradle -= Pos(0, PD_Y, CR_Z + 2) * Box(8, 27, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))               # under-board parts
+# Same rails and rear stops as print 8. Install board after lowering shell.
+PD_Y = IN_AP + 1.70 - 23.02/2
+cradle = Pos(0,IN_AP-23.32/2,TRAY_F-.5)*Box(17,23.32,CR_Z+5.4-TRAY_F+.5,align=(Align.CENTER,Align.CENTER,Align.MIN))
+cradle -= Pos(0,IN_AP-21.32/2+.5,CR_Z+6)*Box(11.9,22.32,4)
+cradle -= Pos(0,IN_AP-11,CR_Z+5)*Box(8,26,6)
 tray += cradle
-keep("pcb_pd_trigger", Pos(0, PD_Y + 0.3, CR_Z + 4) * (Box(11.5, 23.0, 1.6, align=(Align.CENTER, Align.CENTER, Align.MIN))
-                                                     + Pos(0, 23.0 / 2 - 3.6, 1.6) * Box(9.0, 7.3, 3.2, align=(Align.CENTER, Align.CENTER, Align.MIN))))
-
+keep("pcb_pd_trigger",Pos(0,PD_Y,CR_Z+4)*(Box(11.5,23.02,1.6,align=(Align.CENTER,Align.CENTER,Align.MIN))
+    +Pos(0,11.51-.5-3.65,1.6)*Box(9,7.3,2.65,align=(Align.CENTER,Align.CENTER,Align.MIN))))
+# Two open cable guides along the front floor, away from motor and descending shell.
+for x in (-30,30):
+    for offset in (-5,5):
+        tray += Pos(x+offset,-55,TRAY_F+2)*Box(2,8,5)
 # ---------------- bean path geometry (radius r along the exit direction, height z) ----------------
 # The exit is a slot the shape of a pocket (+2 mm), not a round hole. The chute's throat has the same straight walls.
 POCKET_CLR = float(os.environ.get("JB_POCKET_CLR", "0.6"))     # pocket length = longest bean + this. 1.5 let two small beans stand side by side (sim: twice the doubles)
@@ -211,12 +215,24 @@ for x, y in lem_pts[::3]:
     back += Pos(x, -apothem + p.wall + BACK / 2, lem_z + y) * Rot(90, 0, 0) * Cylinder(p.lem_ribbon / 2 + 2.5, BACK)
 lem += back
 _lx, _ly, _lz = p.led_pocket
-for k in range(p.lem_leds):
-    i = int(len(lem_pts) * (k + 0.5) / p.lem_leds) % len(lem_pts)
-    (x0, y0), (x1, y1) = lem_pts[i - 1], lem_pts[(i + 1) % len(lem_pts)]
-    tang = math.degrees(math.atan2(y1 - y0, x1 - x0))
-    x, y = lem_pts[i]
-    lem -= Pos(x, -apothem + p.wall + BACK, lem_z + y) * Rot(0, -tang, 0) * Box(_lx, 2 * _lz, _ly)   # 3 mm deep into the back
+# Share one crossing bead. Space the seven remaining beads per loop by arc length.
+path=[lem_pts[i%240] for i in range(60,181)]
+arc=[0.]
+for u,v in zip(path,path[1:]):
+    arc.append(arc[-1]+math.dist(u,v))
+centres=[60]+[60+min(range(121),key=lambda i:abs(arc[i]-arc[-1]*k/8))+delta for delta in (0,120) for k in range(1,8)]
+beads=[]
+for i in centres:
+    i %= 240
+    x,y=lem_pts[i]
+    x0,y0=lem_pts[i-1]
+    x1,y1=lem_pts[(i+1)%240]
+    angle=0 if i==60 else math.degrees(math.atan2(y1-y0,x1-x0))
+    loc=Pos(x,-apothem+p.wall+BACK,lem_z+y)*Rot(0,-angle,0)
+    lem-=loc*Box(_lx,2*_lz,_ly)
+    bead=loc*Box(_lx,4,_ly)
+    assert all((bead & other).volume<1e-5 for other in beads)
+    beads.append(bead)
 keep("diffuser_lemniscate", lem)
 
 # speaker grille (his call 2026-12-02): a hexagon made of little hexagons, on the back-left face (normal 150 deg).
@@ -276,6 +292,9 @@ for a in LED_ANGLES:
     # flat along the underside and a blob of hot glue over the back holds it. (6 mm deep meant bending the wires hard.)
     deck -= Rot(0, 0, a) * Pos(LED_R, 0, DECK_B - 0.01) * Box(_ly + 0.5, _lx + 0.5, 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
     deck -= Rot(0, 0, a) * Pos(LED_R, 0, 0) * cyl(2.5, p.deck_t + 2, DECK_B - 1)
+for i,(x,y) in enumerate(POSTS):
+    deck -= Pos(x,y,0)*cyl(4.3,1.5,TOP-1.2)
+    keep(f"deck_cap_{i+1}",Pos(x,y,0)*(cyl(4.1,2.0,TOP-1.2)-cyl(3.15,1.5,TOP-1.5)))
 keep("deck", deck)
 
 # ---------------- metering disc ----------------
@@ -329,6 +348,10 @@ cone -= cyl(WIRE_BORE / 2, 16, cone_z + 34 - 15)                     # 1/16 in b
 cone_plain -= Pos(0, 0, cone_z - 0.01) * (Cylinder(HUB_R + 0.2, HUB_H + 0.4, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, 0) * Box(12, 20, 40))
 cone_plain -= Pos(0, 0, cone_z + HUB_H + 0.39) * Cone(HUB_R + 0.2, 0.85, 6.6, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Pos(HUB_R + 5.2, 0, cone_z) * Box(12, 20, 40)   # pointed roof over the hub bore: no flat ceiling to bridge
 cone_plain -= cyl(WIRE_BORE / 2, 16, cone_z + 34 - 15)                     # 1/16 in brass wire, glued
+# Clearance over a standard M3x6 socket head as cone slides down
+relief=Pos(0,8.75,cone_z+5.9)*Box(6.6,7.5,12.2)
+cone-=relief
+cone_plain-=relief
 keep("cone", REST * cone)
 
 # ---------------- crown: jar collar + tube seat + guard, one gold part ----------------
@@ -378,6 +401,8 @@ for a in LED_ANGLES:                                        # light holes from t
 for x, y in CROWN_SCREWS:                                   # 3 x M3 x 10 from the top, heads sunk deep
     crown -= Pos(x, y, 0) * cyl(M3_CLR / 2, 40, TOP - 1)
     crown -= Pos(x, y, 0) * cyl(CB_D / 2, 40, TOP + 5.8)
+for i,(x,y) in enumerate(CROWN_SCREWS):
+    keep(f"gold_cap_{i+1}",Pos(x,y,0)*cyl(2.92,3,CROWN_TOP-3))
 keep("trim_crown", crown)
 
 # ---------------- chute: closed duct, straight walls, single flange ----------------
@@ -468,15 +493,20 @@ keep("glass_jar", jar)
 # ---------------- bee on a brass wire (fill mark) ----------------
 fill_z = TUBE_Z + p.tube_h
 wire_top = fill_z + 16
-keep("trim_wire", cyl(0.8, wire_top - cone_z - 30, cone_z + 30))
+keep("trim_wire", cyl(0.8, wire_top + 6 - cone_z - 24, cone_z + 24))
 BZ = wire_top + 8
 bee = Pos(0, 0, BZ) * scale(Sphere(8), (1.5, 1, 1))
 head = Pos(-13, 0, BZ + 1) * Sphere(5.5)
-keep("bee_body", bee)
-keep("bee_stripes", (Pos(0, 0, BZ) * ((Pos(-3, 0, 0) * Rot(0, 90, 0) * Cylinder(8.3, 2.6)) + (Pos(3.5, 0, 0) * Rot(0, 90, 0) * Cylinder(7.9, 2.6))
+
+stripes=((Pos(0, 0, BZ) * ((Pos(-3, 0, 0) * Rot(0, 90, 0) * Cylinder(8.3, 2.6)) + (Pos(3.5, 0, 0) * Rot(0, 90, 0) * Cylinder(7.9, 2.6))
                      + (Pos(9, 0, 0) * Rot(0, 90, 0) * Cylinder(6.0, 2.2))) & Pos(0, 0, BZ) * scale(Sphere(8.4), (1.5, 1.05, 1.05))) + head)
 wing = scale(Sphere(7), (1.0, 0.55, 0.12))
-keep("bee_wings", Pos(1, 0, BZ + 8) * (Pos(0, 6, 0) * Rot(25, 0, 15) * wing + Pos(0, -6, 0) * Rot(-25, 0, -15) * wing))
+wings=(Pos(1, 0, BZ + 8) * (Pos(0, 6, 0) * Rot(25, 0, 15) * wing + Pos(0, -6, 0) * Rot(-25, 0, -15) * wing))
+
+socket=cyl(WIRE_BORE/2,9,wire_top-2)
+keep("bee_body",bee-stripes-wings-socket)
+keep("bee_stripes",stripes-wings-socket)
+keep("bee_wings",wings)
 
 # ---------------- fit-test coupon (print this first; not part of the assembly) ----------------
 # One small block with every fit that matters, so a 20-minute print answers the tolerance questions before a long one.
@@ -544,6 +574,8 @@ def main():
     for n, s in parts.items():
         export_stl(s, os.path.join(OUT, f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)
         s.label = n
+        s.color=Color("gold" if n.startswith(("trim","gold")) else "yellow" if n=="bee_body" else "white" if n.startswith(("bee_wings","diffuser")) else "orange" if n in ("disc","cone") else "darkgreen" if n.startswith("pcb") else "dimgray" if n=="shell" else "black" if n.startswith(("deck","bee_stripes","chute")) else "silver")
+        if n.startswith("glass"): s.color=Color(.8,.95,1,.22)
     for n, s_ in EXTRA.items():
         export_stl(s_, os.path.join(OUT, f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)
     export_step(Compound(label="jellybee_" + VERSION.replace(".", "_"), children=list(parts.values())),

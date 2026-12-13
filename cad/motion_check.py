@@ -5,7 +5,7 @@ import sys, json, os
 import jellybee as J
 from build123d import Rot
 step = float(sys.argv[1]) if len(sys.argv) > 1 else 5.0
-moving = ["disc", "cone", "trim_wire", "bee_body", "bee_wings", "coupler"]
+moving = ["disc", "cone", "trim_wire", "bee_body", "bee_wings", "bee_stripes", "shaft", "coupler"]
 fixed = ["trim_crown", "deck", "glass_tube", "glass_jar", "chute", "motor_mount", "trim_plinth", "sensor_beam"]
 hits, gaps = [], {}
 a = 0.0

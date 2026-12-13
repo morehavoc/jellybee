@@ -23,7 +23,7 @@ All 11 header pins are used.
 
 | XIAO pin | GPIO | Goes to | Used in the bench test |
 |---|---|---|---|
-| D0 | 0 | Input-voltage sense (divider from the 9 V rail: 100 k to 9 V, 33 k to GND) | no |
+| D0 | 0 | Input-voltage sense (divider from the 9 V rail: 100 k to 9 V, 10 k to GND, 100 nF to GND, scale reading ×11) | no |
 | D1 | 1 | Break-beam receiver, signal wire | **yes** |
 | D2 | 2 | LED string data (through a 330 ohm resistor) | no |
 | D3 | 21 | TMC2209 EN (LOW = motor on) | **yes** |
@@ -34,7 +34,7 @@ All 11 header pins are used.
 | D8 | 19 | Amp BCLK | no |
 | D9 | 20 | Amp LRC | no |
 | D10 | 18 | Amp DIN | no |
-| 3V3 | | TMC2209 VIO (logic supply), both break-beam modules' red wires | **yes** |
+| 3V3 | | TMC2209 VIO (logic supply), receiver red and emitter via 1.33 kΩ | **yes** |
 | 5V | | From the buck converter in the final machine; from USB on the bench | |
 | GND | | Common ground with everything | **yes** |
 
@@ -91,8 +91,8 @@ D6 and D7 share the driver's RX node as detailed below. StallGuard is read over 
   (lens 1.5-6.5 mm above the floor) and the sensor bodies mount in the printed saddles on their mounting holes.
 
 ## LED string, amp (final machine only)
-- WS2812B fairy string: 5 V and GND from the buck, data from D2 through 330 ohm; a 470-1000 uF capacitor across 5 V and
-  GND at the start of the string. Target cap of 1.5 A is unimplemented. Check combined load with motor, Wi-Fi and sound. Plan a 5 V AHCT buffer before the data resistor for reliable logic levels. D2 → buffer → resistor → figure-eight DIN, then figure-eight DOUT → removable rim DIN. Share ground and feed both sections from 5 V. CAD has 20 + 18 positions, subject to clearance revisions. See [LED wiring guidance](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices).
+- WS2812B fairy string: 5 V and GND from the buck, data from D2 through 330 ohm; a 1000 uF capacitor across 5 V and
+  GND at the start of the string. Target cap of 1.5 A is unimplemented. Check combined load with motor, Wi-Fi and sound. Plan a 5 V AHCT buffer before the data resistor for reliable logic levels. D2 → buffer → resistor → figure-eight DIN, then figure-eight DOUT → removable rim DIN. Share ground and feed both sections from 5 V. CAD has 15 front + 16 rim positions in v0.6. See [LED wiring guidance](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices).
 - MAX98357A: VIN 5 V, GND, BCLK D8, LRC D9, DIN D10, speaker on the screw terminals. Leave GAIN and SD unconnected.
 
 ## Connectors, so the deck module lifts out
@@ -126,3 +126,8 @@ StallGuard over UART drives escalating recovery. The beam counts drops including
 
 ## V1.3 UART header
 The factory BIGTREETECH V1.3 labels PDN_UART as RX, fourth from EN just after MS2. D7 direct and D6 via a separate 1 kΩ both go to RX. Leave TX open (R10 NC). [Pinout](https://raw.githubusercontent.com/bigtreetech/BIGTREETECH-Stepper-Motor-Driver/master/TMC2209/V1.3/Schematic/TMC2209-V1.3-Pin.jpg)
+
+## v0.6 checkout wiring
+- [SN74AHCT125N](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) DIP. Pin 14 to 5 V, 7 to GND, 100 nF directly across those pins. Pin 1 low, D2 into 2 with 10 kΩ pulldown, 3 through separate 330–470 Ω near first DIN. Tie 4, 10, 13 high and 5, 9, 12 low. Leave 6, 8, 11 open.
+- Feed the rim through a detachable 3-wire connection from figure-eight DOUT and shared 5 V/GND. Allow 1000 µF ≥10 V at the string and 100 µF ≥16 V at VM. Check polarity. Verify 9 V trigger and 5 V buck with a meter before loading. Disconnect external XIAO 5 V feed before using onboard USB. Keep grounds common.
+- Optional sense divider revised to ×11 for extra headroom. Do not use the old ratio. Check rails, peak load, audible noise and buck temperature with simultaneous motor, lights, chime and Wi-Fi before enclosure. Limit brightness and volume to measured margin.

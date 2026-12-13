@@ -79,8 +79,8 @@ def sweep(name, moving, fixed, rng=range(5, 95, 5)):
     R.setdefault("sweeps", []).append((name, hits))
 module = ["deck", "motor_mount", "motor", "coupler", "shaft", "chute", "sensor_beam", "bearing_625"]
 sweep("deck module onto the posts, no shell (bench build)", module, ["trim_plinth", "pcb_main", "pcb_pd_trigger"])
-sweep("shell (with speaker + eight) over the posts onto the tray", ["shell", "speaker", "diffuser_lemniscate"], ["trim_plinth", "pcb_main", "pcb_pd_trigger"])
-sweep("deck module into the shell (final build)", module, ["shell", "speaker", "diffuser_lemniscate", "trim_plinth", "pcb_main"])
+sweep("shell (with speaker + eight) over the posts onto the tray", ["shell", "speaker", "diffuser_lemniscate"], ["trim_plinth", "pcb_main"])
+sweep("deck module into the shell (final build)", module, ["shell", "speaker", "diffuser_lemniscate", "trim_plinth", "pcb_main", "pcb_pd_trigger"])
 sweep("crown down over the disc", ["trim_crown"], ["disc", "deck"], range(2, 40, 2))
 sweep("cone down over the hub (crown on)", ["cone"], ["disc", "trim_crown"], range(2, 40, 2))
 sweep("disc down onto the rod (crown off)", ["disc"], ["deck", "bearing_625"], range(2, 30, 2))
