@@ -43,3 +43,4 @@ Checks and review (added for v0.4):
 Run .venv/bin/python usb_coupon.py for the standalone v0.6 USB test in out/v0.6 (21 × 26.32 × 13 mm, flat, no supports). Main assembly is v0.6.
 Print 9 supersedes 8 for the optional USB lip check. Run .venv/bin/python usb_coupon.py. The full assembly is v0.6.
 Run .venv/bin/python production.py for v0.6 plates 10–12, geometry only. Load the objects together preserving placement. Black and Apricot run without supports. Gold requires build plate supports under the crown guard. Review the slicer preview before printing.
+Run python3 combine.py after production.py to combine 11 and 12. Preserve placement. Assign APRICOT and GOLD names to their filaments in Studio. Use layer order and build plate supports for crown only. Rear right is open for the prime tower.
