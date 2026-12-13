@@ -29,3 +29,29 @@ and answers `cfg`. Motor not yet powered.
 Status 2026-12-08 (later): first powered turn (v0.2, 9 V, Vref 1.2 V) went clockwise but rattled. v0.3 flashed: waits
 300 ms after switching the driver on before stepping (StealthChop tunes at standstill), schedules steps on a fixed
 clock, polls serial by time, and adds `t N` (turn N degrees). Speed sweep 30/60/120/240 deg/s run; his observations pending.
+
+## v0.5 ramp test (2026-12-12)
+Supersedes the v0.2/v0.3 behavior above. Confirm the XIAO port before uploading and keep the path clear during boot. Leave motor power off. Use JB_PORT with console.py cfg "trace@32". Drop five separated beans down the ramp. Expect five pulses >=1500 us and a clear ending. If silent, repeat with a finger. Trace is separate from normal totals.
+Only after agreement, power the motor and compare bowl vs "run 8@12", then "d 1@10" and "d 5@14" separately. Stop on mismatch. d accepts 1..40, limits travel including parking to N+3 pockets and stops after six dry pockets by default. No automatic recovery. Fixed travel commands remain independent. run includes late detections in total only.
+
+## v0.6 continuous bench test
+After uart at default speed and direction, sg5 commands 8000 forward microsteps with no pauses between turns. Keep clear throughout, including automatic recovery. A rolling 15-reading mean below 64 triggers one 88-step reverse and resume. A second trip or zero load reading ends the run. Any serial input stops it. No compensation for missed steps or reverse. Compare detected total to bowl count. Ordinary sg and d commands have no automatic reverse.
+
+## v0.7
+sg5 stores up to 512 completed pulses and prints raw start and width in microseconds relative to run start after motor shutdown. Check total pulses, dropped edges and pending blockage before interpreting. Counting still requires 1500 µs.
+
+## v0.8
+sg5 escalates anti-jam across trips in one run: level 1 = 20 deg reverse and resume, level 2 = shimmy (three 5 deg back-and-forth cycles), level 3 = 90 deg back, pause, return forward and resume, level 4 = stop and report "jammed solid: needs a hand". End line reports jamlevel instead of reverse. Everything else unchanged.
+
+## v0.9
+Same escalator as v0.8, plus: a full clean rotation (1600 forward steps without a trip) resets the anti-jam ladder back to level 1, so a later jam reclimbs instead of stopping. Hard cap of 8 jam trips per run; the 9th stops with "too many jams in one run". End line now reports trips too.
+
+## v0.10
+d N now has StallGuard watching and the escalating anti-jam (shared recoverJam: 20 deg reverse, shimmy, 90 deg back-and-return): each dispense starts at level 1, a full clean rotation resets the ladder, the run calls "jammed solid" after a level-3 failure or 6 trips. Beans falling during recovery count in the total but not the stop decision. Without UART it dispenses plain with no recovery. sg5 unchanged in behavior, shares recoverJam.
+v0.10 fix: the dispense StallGuard window wasn't zeroed between turns, so trips at sums 340/40/-12/8 were false jams; memset it per segment. First d tests: d 1 exact, d 3 and d 5 climbed the ladder fine mechanically but overcounted by one from recovery beans after false trips.
+
+## v0.11
+recoverJam returns beans counted during recovery, and d counts them toward the request (a bean knocked loose while clearing is delivered, so it counts).
+
+## v0.12
+Jam trip lowered from a 64 to a 60 rolling mean (sum < 900): his call that the window was too twitchy after low-hopper drag fired it. Beam pulse floor lowered from 1500 to 1000 us (a 1014 us pulse in sg5-06 and a shimmy miss in d-20261212-04 were real grazing beans). Short pulses and lost edges now print and appear in the d summary.

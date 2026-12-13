@@ -371,3 +371,19 @@ agitator arm and the edge of the guard. He broke the arms off and it ran much be
   quiet at 9 V. Beans dispense, but the break-beam counted none: its holes sat too high in the chute. Chute v0.5b lowers
   the beam to 4.0 mm above the floor (cad/v0.5/print-6-chute-low-beam.3mf). He also wanted a counter-clockwise spin
   tested; 30 s run done, his bean count pending.
+
+## 2026-12-12 design review
+Both 40-pocket runs yielded 31 beans with no reported jam and zero detected beans. The 4 mm beam chute was printing at last report. Keep the ribbed cone and ramped guard. The low-fill hand jam is still worth testing.
+
+Bench v0.4 source, not a new hardware test. A blind beam lets dispense() advance six pockets four times with three recovery cycles. Bound total travel per request, including recovery, and report unknown delivery on timeout. Keep approximate mode explicit. run N omits late events collected in finish() from its summary. Touching beans can register as one. Check raw pulse widths before the 1.5 ms filter, then compare bowl counts with logs for repeated singles and fives at three fill levels. Verify parking visually and test a blind sensor with an empty hopper before relying on automatic retries.
+
+## Final print review 2026-12-12 after bench v0.12
+Hold the full v0.5 set. Fresh build123d clash check returned no unexpected intersections. It excludes intentional fits and omits installed LED bodies, glue, wires, populated board details and fastener heads. Keep ribbed cone, ramped crown geometry, low beam chute, two saddles, motor mount, disc and dish. Real d 1/3/5 delivered 1/3/6. Secure all mounts before repeating.
+
+- Deck top has 3 open post wells at radii 85/92 outside the 75 mm crown. Four hanger heads at 58.5 are covered. Crown has 3 open wells at 54.65 between tube and clear jar. Use removable matching covers. Deck recess depth 3.2 leaves only 0.2 above a nominal 3 mm head, so design retention before reprinting. Three underside shell screws recessed 5. Other drive and chute hardware internal.
+- Tray includes posts and spout. Check perfboard 46 × 66 hole centres on 1.8 pins, loaded height, service loops and wire retention. USB cradle has no screw wells. Board 11.5 in 11.9 slot. 3 mm wall + nominal 0.3 gap + measured 0.5 socket setback. Test full seating with wall and board together and secure against plug force. Recess the plug shoulder if needed.
+- Shell has three solids. Co-print white diffuser registered to shell. 20 tangent 10 × 6 pocket rectangles intersect in 18 pairs by separating-axis test, up to 3.62 mm near crossing. Re-space by arc length with one shared centre, reduce count as needed and use 2 mm locating depth. Verify actual beads. Rim at 330° over chute roof has (48.95 − 42) tan 35° − 2/cos 35° = 2.43 mm below deck at centre, less inward. Dry fit with wires before locking deck layout.
+- Bee body and stripes overlap by 1306 cubic mm, wings and body by 18.4. Partition colours before slicing. Wire terminates at belly with no socket. Add blind socket for 1/16 inch brass.
+- Use v0.12 in Loose/scripts, older repo bench copy says v0.4. Wiring note updated. Full power, LED and audio test outstanding.
+- USB coupon result 2026-12-12: right-angle plug only seats with PCB 1–2 mm forward into wall. For v0.6 allow 2 mm shift, relieve inside wall for PCB and rails, add stop behind board against insertion force and retest assembled coupon.
+- Print 8 is a standalone v0.6 USB prototype. Slide the socket into the wall opening first, lower the rear between the rails and press back against the stops. The existing 12.5 × 7 opening clears the 11.5 PCB in CAD. Confirm right-angle cable seating before integrating. Alternative SN74AHCT125N pack with sockets B0DXK7PWTN, US stock unverified.

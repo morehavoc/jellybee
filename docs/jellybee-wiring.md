@@ -1,7 +1,6 @@
 # Jellybee wiring
 
-Thread t-770afzny. Written 2026-12-04. **Nothing here has been wired or powered yet**: it is the plan, from the parts'
-published pinouts. Check each connection against the board's own silkscreen before power goes on.
+Thread t-770afzny. Reviewed 2026-12-12 against Loose/scripts/jellybee-firmware/bench/bench.ino v0.12. Motor, UART and beam tested. Final PD/buck, lights, voltage sense and audio still need integrated testing.
 
 Diagram of the bench test: Loose/files/jelly-bean-dispenser/wiring/bench-wiring.png
 
@@ -30,8 +29,8 @@ All 11 header pins are used.
 | D3 | 21 | TMC2209 EN (LOW = motor on) | **yes** |
 | D4 | 22 | TMC2209 STEP | **yes** |
 | D5 | 23 | TMC2209 DIR | **yes** |
-| D6 | 16 (TX) | TMC2209 UART, through a 1 k resistor to the PDN/UART pin | no |
-| D7 | 17 (RX) | TMC2209 UART, straight to the PDN/UART pin | no |
+| D6 | 16 (TX) | TMC2209 UART, through a 1 k resistor to the PDN/UART pin | **yes** |
+| D7 | 17 (RX) | TMC2209 UART, straight to the PDN/UART pin | **yes** |
 | D8 | 19 | Amp BCLK | no |
 | D9 | 20 | Amp LRC | no |
 | D10 | 18 | Amp DIN | no |
@@ -39,8 +38,7 @@ All 11 header pins are used.
 | 5V | | From the buck converter in the final machine; from USB on the bench | |
 | GND | | Common ground with everything | **yes** |
 
-The UART pins let the firmware set the motor current (and cut it when idle) and read the driver's stall signal. The bench
-test does without: the current is set with the driver's little screw, and the firmware switches the driver off when idle.
+D6 and D7 share the driver's RX node as detailed below. StallGuard is read over Serial1. No DIAG input needed. The emitter red lead requires 1.33 kΩ in series.
 
 ## Power
 - **Final:** USB-C PD trigger board set to 9 V -> TMC2209 VM (motor supply), and -> MP1584 buck set to 5.0 V -> XIAO 5V
@@ -62,7 +60,7 @@ test does without: the current is set with the driver's little screw, and the fi
 | STEP | XIAO D4 |
 | DIR | XIAO D5 |
 | MS1, MS2 | leave unconnected: the board pulls them low, which should give 8 microsteps (1,600 steps per turn) |
-| PDN/UART | bench: leave unconnected to start. Optional second step (and the final machine): D7 direct, D6 through 1 k |
+| PDN/UART | D7 direct, D6 through 1 k. Proven on the bench 2026-12-12: StallGuard jam detection and recovery depend on it |
 | B2 | motor red |
 | B1 | motor blue |
 | A1 | motor green |
@@ -86,10 +84,15 @@ test does without: the current is set with the driver's little screw, and the fi
   white wire goes to D1.
 - The firmware uses the pin's built-in pull-up and learns the "clear" level at power-up, so it does not matter whether
   the module pulls high or low. **Keep the beam clear when the board starts.**
+- **Dim the emitter or the beans are invisible to it (2026-12-12):** plain Jelly Bellies pass enough infrared to read
+  "clear". A series resistor in the emitter's red lead fixed it. Bench-proven: **1 k + 330 ohm (1.33 k)** gave
+  96-100% detection under motor power (0/5 with none, 2/5 at 220-330 and 500 ohm, 5/5 at 1 k). For the final machine
+  use one 1.33 k resistor (or 1 k + 330) between 3V3 and the emitter's red wire. The beam holes sit low in the chute
+  (lens 1.5-6.5 mm above the floor) and the sensor bodies mount in the printed saddles on their mounting holes.
 
 ## LED string, amp (final machine only)
 - WS2812B fairy string: 5 V and GND from the buck, data from D2 through 330 ohm; a 470-1000 uF capacitor across 5 V and
-  GND at the start of the string. Firmware caps the LEDs at about 1.5 A.
+  GND at the start of the string. Target cap of 1.5 A is unimplemented. Check combined load with motor, Wi-Fi and sound. Plan a 5 V AHCT buffer before the data resistor for reliable logic levels. D2 → buffer → resistor → figure-eight DIN, then figure-eight DOUT → removable rim DIN. Share ground and feed both sections from 5 V. CAD has 20 + 18 positions, subject to clearance revisions. See [LED wiring guidance](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices).
 - MAX98357A: VIN 5 V, GND, BCLK D8, LRC D9, DIN D10, speaker on the screw terminals. Leave GAIN and SD unconnected.
 
 ## Connectors, so the deck module lifts out
@@ -99,17 +102,8 @@ LEDs (3-pin JST). Leave about 10 cm of slack on each.
 ## Not designed yet
 The hole-by-hole perfboard layout, and cable clips in the CAD. They come after the bench test.
 
-## Jam detection (2026-12-05, after his full-bag hand test)
-- A stepper's current does **not** jump when it stalls: the driver holds the coil current constant either way, and the
-  motor just skips steps. So "watch the current" does not work the way it does for a DC motor.
-- **Primary method (no extra parts):** the beam. If the disc has turned 3 pockets and no bean has fallen, the firmware
-  stops, backs up 20 degrees, shimmies three times and goes forward again; after 3 tries it reports "empty or jammed".
-  This is in bench firmware v0.2 (`dry N` sets the pocket count).
-- **To try on the bench:** the TMC2209's own load reading (StallGuard) over the UART wires (`uart`, then `sg`). It
-  senses load from the motor's back-voltage, which is weak at our slow speed (about 10 rpm), so it may not show a stall
-  clearly. The `sg` command prints the reading so we can see.
-- **If neither is enough:** a magnet on the disc and a hall sensor in the deck would tell the firmware directly
-  whether the disc turned. Not designed.
+## Jam detection on v0.12
+StallGuard over UART drives escalating recovery. The beam counts drops including recovery drops. Last d 1, 3, 5 delivered 1, 3, 6. Check bowl counts separately from logs.
 
 ## Bench log
 - 2026-12-08: first powered moves (9 V, Vref 1.2 V) turned clockwise but rattled; at 30 deg/s it only rocked back and
@@ -129,3 +123,6 @@ The hole-by-hole perfboard layout, and cable clips in the CAD. They come after t
   centre 4.0 mm above the floor (print-6-chute-low-beam.3mf). Firmware v0.4: 6 dry pockets before it un-jams.
 - 2026-12-08 (direction test, about 1.5 in of beans, 60 deg/s, 40 pockets each): 31 beans clockwise, 31 counter-clockwise,
   no jams. Earlier counter-clockwise run with fewer beans: 39. Direction does not matter; staying clockwise.
+
+## V1.3 UART header
+The factory BIGTREETECH V1.3 labels PDN_UART as RX, fourth from EN just after MS2. D7 direct and D6 via a separate 1 kΩ both go to RX. Leave TX open (R10 NC). [Pinout](https://raw.githubusercontent.com/bigtreetech/BIGTREETECH-Stepper-Motor-Driver/master/TMC2209/V1.3/Schematic/TMC2209-V1.3-Pin.jpg)

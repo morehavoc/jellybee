@@ -39,3 +39,5 @@ Checks and review (added for v0.4):
 - `pack_plate.py`: packs parts onto one bed by their true outlines (shapely) and writes one 3MF plus a layout picture. He wants
   the fewest plates possible: pack by shape and rotation before saying parts need two plates (2026-12-04).
 - `filament.sh <stl_dir>`: filament per part in grams from real slices (PrusaSlicer command line, generic 0.2 mm / 15% profile).
+- make_3mf.py also emits print-7-usbc-cradle-coupon.3mf (2026-12-12): tray-floor + PD cradle slice and shell-wall slice with the USB-C opening, cut from the real solids, for fitting the actual trigger board before the tray print.
+Run .venv/bin/python usb_coupon.py for the standalone v0.6 USB test in out/v0.6 (21 × 26.32 × 13 mm, flat, no supports). Main assembly remains v0.5.

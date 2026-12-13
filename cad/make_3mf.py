@@ -29,3 +29,13 @@ plate("print-2-rod-test-and-saddles.3mf", [("rod_bore_test", bed(E["rod_bore_tes
 plate("print-5-cone-and-crown.3mf", [("trim_crown", bed(P_["trim_crown"], -45, 0)), ("cone", bed(P_["cone"], 65, -32)), ("cone_smooth", bed(E["cone_smooth"], 65, 32))])
 # v0.5b: chute with the beam holes lowered (2026-12-08)
 plate("print-6-chute-low-beam.3mf", [("chute", bed(P_["chute"], 0, 0, rot=Rot(90, 0, 0) * Rot(0, 0, -J.p.exit_deg)))])
+
+# v0.5c: USB-C cradle fit coupon (2026-12-12), cut straight out of the model so it matches the real geometry
+from build123d import Box
+def cut(shape, cx, cy, cz, sx, sy, sz):
+    return shape & Pos(cx, cy, cz) * Box(sx, sy, sz)
+cradle_piece = cut(P_["trim_plinth"], 0, 74, 9.5, 30, 40, 19)   # tray floor + PD cradle at the back
+wall_piece = cut(P_["shell"], 0, 87, 18, 30, 14, 20)             # shell wall with the USB-C opening
+plate("print-7-usbc-cradle-coupon.3mf", [
+    ("usbc_cradle_coupon", bed(cradle_piece, -40, 0)),
+    ("usbc_wall_coupon", bed(wall_piece, 40, 0))])
