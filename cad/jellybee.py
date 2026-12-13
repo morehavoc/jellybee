@@ -261,6 +261,8 @@ shell += _rim.rotate(Axis.Z, 240)
 keep("speaker", _spk.rotate(Axis.Z, 240))
 # USB-C opening on the back face
 shell -= Pos(0, apothem, CR_Z + 4 + 1.6 + 1.6) * Box(12.5, 3 * p.wall + 2, 7.0)
+# 1 mm square sill flush with outer face. PCB front is 0.30 mm behind it.
+shell += Pos(0,apothem-.5,CR_Z+4.2)*Box(12.5,1,1)
 # window for the bean on the exit face: a closed opening, the chute stays inside
 WIN_Z0, WIN_Z1 = floor_z(apothem) - 3.0, roof_z(IN_AP) + 1.0
 shell -= EXIT * Pos(apothem - p.wall / 2, 0, (WIN_Z0 + WIN_Z1) / 2) * Box(3 * p.wall, p.chute_w + 1.0, WIN_Z1 - WIN_Z0)
@@ -573,6 +575,7 @@ def main():
     print("SOLIDS (should be 1 each):", {n: c for n, c in solids.items() if c != 1} or "all single")
     for n, s in parts.items():
         export_stl(s, os.path.join(OUT, f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)
+        if n=="bee_wings": s.color=Color(1.,1.,1.)
         s.label = n
         s.color=Color("gold" if n.startswith(("trim","gold")) else "yellow" if n=="bee_body" else "white" if n.startswith(("bee_wings","diffuser")) else "orange" if n in ("disc","cone") else "darkgreen" if n.startswith("pcb") else "dimgray" if n=="shell" else "black" if n.startswith(("deck","bee_stripes","chute")) else "silver")
         if n.startswith("glass"): s.color=Color(.8,.95,1,.22)
@@ -580,6 +583,13 @@ def main():
         export_stl(s_, os.path.join(OUT, f"{n}.stl"), tolerance=0.05, angular_tolerance=0.2)
     export_step(Compound(label="jellybee_" + VERSION.replace(".", "_"), children=list(parts.values())),
                 os.path.join(OUT, "jellybee_" + VERSION.replace(".", "_") + ".step"))
+    # Preserve white on multipart wings in STEP readers that drop the initial compound style.
+    step_path=os.path.join(OUT,"jellybee_"+VERSION.replace(".","_")+".step")
+    restored=import_step(step_path)
+    for child in restored.children:
+        if child.label in ("bee_wings","diffuser_lemniscate"):
+            child.color=Color(1.,1.,1.)
+    export_step(restored,step_path)
     vols = {n: round(s.volume / 1000, 1) for n, s in parts.items()}
     meta = dict(version=VERSION, params=P, fill_z=fill_z, top=TOP, beans_r=t_in, cone_z=cone_z, dish=[dish_c.X, dish_c.Y], exit=[c0.X, c0.Y],
                 clashes=clashes, solids=solids, volume_cm3=vols, tube_z=TUBE_Z, guard_z=GUARD_Z, guard_half_deg=math.degrees(G_HALF), pocket=[POCKET_L, POCKET_W], leadin=LEADIN, guard_chamfer=GUARD_CHAMFER, arms=ARMS, ramp=RAMP, disc_z=DISC_Z, rod_len=ROD_L,

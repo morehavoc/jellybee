@@ -79,3 +79,6 @@ He ordered the 4-pack (B07ZPYKL46, $22.99) on 2026-12-04; due 12-05. Budget: You
 ## Checkout audit 2026-12-12, v0.6
 SN74AHCT125N five-pack with sockets in cart, checkout unconfirmed. One needed. Verify buck and amp in hand. One 50 × 70 mm perfboard, 2.54 mm pitch, 46 × 66 mounting centres assumed. Two matched 3-wire LED leads, removable power link, headers, wire, heat shrink, solder and hot glue. Check white PLA. Existing black is sufficient for stripes.
 Allow 100 µF ≥16 V for VM, 1000 µF ≥10 V for LEDs, two 100 nF ceramics, one extra 330–470 Ω, two 10 kΩ and one 100 kΩ including optional voltage sensing. Reuse beam resistors and UART resistor. 31 pixels. Count 16 M3×4 inserts, 13 M3×10 or ×12, six M3×8, one M3×6. Reserve 167 mm of 1/16 inch brass for the bee and 165 mm acrylic tube.
+
+### After coupon 8
+JST connectors and 1000 µF 50 V electrolytics on hand. One on VM, separate one at LED input if it fits. 100 nF ceramic still needed at buffer. Missing isolated-pad board. Candidate Amazon packs B0DQBXGP88 (50 × 70 FR4, 2.54 pitch, corner-hole spacing to verify), B0G49C758F (104 ceramic), B09BHZJM3S (includes 330 Ω, 1 kΩ, 10 kΩ and 100 kΩ). Availability unverified.

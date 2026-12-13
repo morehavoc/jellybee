@@ -9,6 +9,7 @@ def box(w,y0,y1,z0,z1):
 tray=box(17,-23.32,0,0,5.4)-box(11.9,-25,1,4,6)-box(8,-25,1,2,6)
 tray+=box(17,-23.32,-21.32,0,5.4)-box(8,-25,1,2,6)
 wall=box(21,0,3,0,13)-box(12.5,-1,4,3.7,10.7)
+wall+=box(12.5,2,3,3.7,4.7)
 coupon=tray+wall
 pcb=box(11.5,-21.32,1.70,4,5.6)+box(9,-6.1,1.2,5.6,8.25)
 assert coupon.is_valid and len(coupon.solids())==1 and (coupon & pcb).volume<1e-6
@@ -16,5 +17,5 @@ print(coupon.volume,coupon.bounding_box())
 coupon.label='USB-C +2 mm'
 m=Mesher(unit=Unit.MM)
 m.add_shape(coupon)
-m.write(str(out/'print-8-usbc.3mf'))
-export_stl(coupon,str(out/'usb-coupon.stl'))
+m.write(str(out/'print-9-usbc-lip.3mf'))
+export_stl(coupon,str(out/'usb-coupon-lip.stl'))
