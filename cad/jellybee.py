@@ -143,11 +143,13 @@ for x, y in BOSSES:               # shell screws: M3 x 10 up through the rim, he
 # main board: one 70 x 50 perfboard on 4 pinned standoffs, towards the speaker face (150 deg)
 BRD = Rot(0, 0, 150)
 BRD_Z = TRAY_F + 6.5
-for dx in (-23, 23):
-    for dy in (-33, 33):
-        tray += BRD * Pos(50 + dx, dy, 0) * (cyl(3.5, BRD_Z - TRAY_F + 0.5, TRAY_F - 0.5) + cyl(0.9, 2.2, BRD_Z - 0.1))   # no screws (he has no M2): a 1.8 mm pin locates the board's corner hole, hot glue holds it
-keep("pcb_main", BRD * Pos(50, 0, BRD_Z) * (Box(50, 70, 1.6, align=(Align.CENTER, Align.CENTER, Align.MIN))
-                                            + Pos(0, 0, 1.6) * Box(44, 62, 12, align=(Align.CENTER, Align.CENTER, Align.MIN))))
+# Measured 2026-12-15. Inside spans plus one diameter.
+board = Box(50,70,1.5,align=(Align.CENTER,Align.CENTER,Align.MIN))
+for dx in (-23.12,23.12):
+    for dy in (-33.025,33.025):
+        tray += BRD * Pos(50+dx,dy,0) * (cyl(3.5,7,TRAY_F-.5)+cyl(.9,2.2,BRD_Z-.1))
+        board -= Pos(dx,dy,0)*cyl(1.125,3,-.5)
+keep("pcb_main",BRD*Pos(50,0,BRD_Z)*(board+Pos(0,0,1.5)*Box(44,62,12,align=(Align.CENTER,Align.CENTER,Align.MIN))))
 # PD trigger board cradle at the back; its USB-C lines up with the opening in the shell
 # Same rails and rear stops as print 8. Install board after lowering shell.
 PD_Y = IN_AP + 1.70 - 23.02/2
