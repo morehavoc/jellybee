@@ -126,6 +126,10 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
  <input id="fw" type="file" accept=".bin"><button style="margin-top:10px" onclick="upload()">Update firmware</button>
  <div id="fwMsg" class="soft"></div>
 </div>
+<div class="card"><h2>Bean counts</h2>
+ <p>Clear today, lifetime and local history. Keep Wi-Fi, key and settings.</p>
+ <button class="warn" onclick="resetCounts()">Reset bean counts</button>
+</div>
 <div class="card"><h2>Wi-Fi</h2>
  <p id="wifiNow" class="soft"></p>
  <button class="warn" onclick="forgetWifi()">Forget Wi-Fi</button>
@@ -241,6 +245,14 @@ async function save(o){
 async function newKey(){
   if(!confirm('Make a new key? Every app, script and AI using the old one will stop working until you give it the new one.'))return;
   const j=await post('/api/token',{});if(j.token){remember(j.token);loadSettings()}
+}
+async function resetCounts(){
+ if(!confirm('Reset today and lifetime to zero and erase local history? This cannot be undone.'))return;
+ try{
+  const j=await post('/api/counts/reset',{confirm:'reset counts'});
+  if(j.error){alert(j.error);return}
+  $('result').textContent='';await refresh();alert(j.message);
+ }catch(e){alert('Check Home to verify the counts.')}
 }
 async function forgetWifi(){
   if(!confirm('Forget the Wi-Fi network? Jellybee will restart as "Jellybee-Setup".'))return;

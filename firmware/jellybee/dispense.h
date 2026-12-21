@@ -37,4 +37,5 @@ bool dispenseSetMaintenance(bool on);                  // OTA: blocks dispensing
 void dispenseStop();
 bool dispenseServiceTurn(long steps);                  // console p / r
 int  historyCopy(HistoryEntry *out, int max);          // newest first
+bool resetBeanCounts();
 bool historyLast(HistoryEntry &out);

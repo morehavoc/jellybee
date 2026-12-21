@@ -303,6 +303,15 @@ void webBegin() {
   });
 #endif
   webOnBody("/api/wifi", HTTP_POST, handleWifiSave);
+  webOnBody("/api/counts/reset", HTTP_POST, [] {
+    if (!webCheckAuth()) return;
+    JsonIn j(body);
+    String confirm;
+    j.getStr("confirm", confirm);
+    if (!j.valid() || confirm != "reset counts") return webSendError(400, "Confirm the count reset.");
+    if (!resetBeanCounts()) return webSendError(409, "Busy. Wait until Jellybee is idle.");
+    sendOk("Bean counts and local history cleared.");
+  });
   webOnBody("/api/wifi/reset", HTTP_POST, handleWifiReset);
   server.on("/api/scan", HTTP_GET, handleScan);
   server.addHandler(new UploadRoute());

@@ -31,6 +31,17 @@ bool dispenseSetMaintenance(bool on) {
   return true;
 }
 
+bool resetBeanCounts() {
+  StateLock l;
+  if (dispenseBusy()) return false;
+  counters.today = counters.total = 0;
+  counters.day = todayKey();
+  histHead = histCount = 0;
+  countersMarkDirty();
+  settingsSaveIfIdle(false);
+  return true;
+}
+
 static int histAdd(const HistoryEntry &e) {
   int slot = histHead;
   hist[slot] = e;
