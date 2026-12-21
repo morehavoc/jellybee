@@ -1,5 +1,7 @@
 # Jellybee
 
+[🐝 Start here · Danny’s setup guide](gift/) · [Printable PDF](gift/Jellybee.pdf)
+
 A WiFi jelly bean dispenser: a bee-themed base under a glass bell jar that hands out an exact number of Jelly Belly
 beans on command (web page, REST, MCP). A gift build. Private repo.
 
