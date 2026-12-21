@@ -155,12 +155,12 @@ function toggleKey(show=$('keyToggle').textContent==='Show key'){
  $('keyCur').textContent=show?key():key().replace(/./g,'•');
  $('keyToggle').textContent=show?'Hide key':'Show key';
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)toggleKey(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){toggleKey(false);if(!$("keyStage").hidden){$("keyShow").textContent="";$("keyStage").hidden=true;$("getKey").hidden=false}}});
 function tab(t){toggleKey(false);$('debug').classList.toggle('hide',t!='debug');$('home').classList.toggle('hide',t!='home');$('set').classList.toggle('hide',t!='set');if(t=='set')loadSettings()}
 let activeKey='';
 function remember(k){activeKey=k;try{if(k)localStorage.jbKey=k;else localStorage.removeItem('jbKey')}catch{}}
-function askKey(){
- clearTimeout(timer);remember('');tab('home');
+function askKey(clear=true){
+ clearTimeout(timer);if(clear)remember('');tab('home');
  $('controls').hidden=$('nav').hidden=true;
  $('keyCard').classList.remove('hide');$('keyShow').textContent='';
  $('keyStage').hidden=true;$('getKey').hidden=false;$('keyMessage').textContent='';
@@ -180,10 +180,11 @@ async function authorize(k=$('keyShow').textContent){
  $('authorize').disabled=true;
  try{
   const r=await fetch('/api/status',{headers:{Authorization:'Bearer '+k}});
+  if(r.status===401){askKey();$('keyMessage').textContent='Please get the current key again.';return}
   if(!r.ok||(await r.json()).name!=='Jellybee')throw Error();
   remember(k);$('keyShow').textContent='';$('keyCard').classList.add('hide');
   $('controls').hidden=$('nav').hidden=false;refresh();
- }catch{askKey();$('keyMessage').textContent='Please get the current key again.'}
+ }catch{askKey(false);$('keyMessage').textContent='Cannot reach Jellybee. Reconnect and reload.'}
  finally{$('authorize').disabled=false}
 }
 function start(){let k='';try{k=localStorage.jbKey}catch{}authorize(k||'')}
