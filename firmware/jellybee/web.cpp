@@ -303,6 +303,19 @@ void webBegin() {
   });
 #endif
   webOnBody("/api/wifi", HTTP_POST, handleWifiSave);
+  webOnBody("/api/factory/reset", HTTP_POST, [] {
+    if (!webCheckAuth()) return;
+    if (body != "{\"confirm\":\"RESET\"}") return webSendError(400, "Type RESET to confirm.");
+    if (dispenseBusy() || !dispenseSetMaintenance(true)) return webSendError(409, "Wait for Jellybee to finish.");
+    if (!clearDevicePreferences()) {
+      dispenseSetMaintenance(false);
+      return webSendError(500, "Could not clear saved settings.");
+    }
+    sendOk("Factory reset complete. Reconnect to Jellybee-Setup.");
+    // Keep the loop out of request processing and preference saves until reboot.
+    delay(1200);
+    ESP.restart();
+  });
   webOnBody("/api/counts/reset", HTTP_POST, [] {
     if (!webCheckAuth()) return;
     JsonIn j(body);

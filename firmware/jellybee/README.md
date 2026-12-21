@@ -1,4 +1,4 @@
-# Jellybee firmware 1.0.0-rc7
+# Jellybee firmware 1.0.0-rc8
 
 The assembled board leaves J18 (D0) open. Keep HAS_VSENSE false. Voltage and power.ok are null, and the low-voltage warning and cutoff described below apply only to builds with a wired divider. Use the tested 9 V supply. The motor driver UART check remains active.
 
@@ -50,6 +50,8 @@ old network every 3 minutes while no phone is connected to the access point). "F
 **Trusted networks only.** Anyone who can reach Jellybee can retrieve the shared key and control dispensing, settings and firmware updates. This is an accidental-use guard. Each browser retrieves the key from the device page, then validates and saves it on Authorize. Reauthorize after rotation. Wi-Fi onboarding remains available before authorization on the setup network. Keep Jellybee off public networks and do not forward its port.
 
 Settings → Reset bean counts clears today, lifetime and local history after confirmation while idle. Wi-Fi, API key, preferences and external webhook records stay unchanged. Forget Wi-Fi is separate.
+
+Settings → Factory reset requires typing RESET. While idle, Jellybee clears its own Preferences namespace and restarts in Jellybee-Setup. The installed firmware stays. Wi-Fi, preferences, webhook credentials, counters and local history are lost. A fresh key is generated at startup. External records remain unchanged. Like other controls, this is available to anyone who authorizes on the local network.
 
 ## REST API
 

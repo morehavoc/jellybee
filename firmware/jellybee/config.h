@@ -3,7 +3,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define JB_VERSION "1.0.0-rc7"
+#define JB_VERSION "1.0.0-rc8"
 
 // ---------------------------------------------------------------- pins
 constexpr bool HAS_VSENSE = false; // J18 left open on the assembled board

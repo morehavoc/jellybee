@@ -1,5 +1,6 @@
 #include "settings.h"
 #include "config.h"
+#include "util.h"
 #include <Preferences.h>
 #include <time.h>
 #include <esp_random.h>
@@ -50,6 +51,14 @@ void settingsLoad() {
     prefs.putString("token", settings.token);
     prefs.putBool("claimed", false);
   }
+}
+
+// Caller holds maintenance mode and restarts without returning to the save loop.
+bool clearDevicePreferences() {
+  StateLock l;
+  if (!prefs.clear()) return false;
+  settingsDirty = countersDirty = false;
+  return true;
 }
 
 void settingsMarkDirty() { settingsDirty = true; }

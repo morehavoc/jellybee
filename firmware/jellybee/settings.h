@@ -27,6 +27,7 @@ extern Settings settings;
 extern Counters counters;
 
 void settingsLoad();
+bool clearDevicePreferences();
 // Flash writes stall the cache, which would delay the beam interrupt mid-dispense, so changes are only marked
 // here and written by the main loop while the motor is idle.
 void settingsMarkDirty();

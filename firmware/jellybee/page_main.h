@@ -135,6 +135,10 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
  <button class="warn" onclick="forgetWifi()">Forget Wi-Fi</button>
  <small>Jellybee restarts as the open "Jellybee-Setup" network so you can pick a new one.</small>
 </div>
+<div class="card"><h2>Factory reset</h2>
+ <p>Erase Wi-Fi, key, webhook, counts, history and preferences. Keep firmware.</p>
+ <button class="warn" onclick="factoryReset()">Factory reset</button>
+</div>
 </section>
 </div></main><script>
 const $=id=>document.getElementById(id);
@@ -245,6 +249,14 @@ async function save(o){
 async function newKey(){
   if(!confirm('Make a new key? Every app, script and AI using the old one will stop working until you give it the new one.'))return;
   const j=await post('/api/token',{});if(j.token){remember(j.token);loadSettings()}
+}
+async function factoryReset(){
+ if(prompt('Erase all Jellybee data and restart in setup mode? Type RESET to confirm. This cannot be undone.')!=='RESET')return;
+ try{
+  const j=await post('/api/factory/reset',{confirm:'RESET'});
+  if(!j.ok){alert(j.error||'Reset not confirmed.');return}
+  clearTimeout(timer);remember('');document.querySelector('main').textContent=j.message;
+ }catch{alert('Connection lost. If Jellybee-Setup appears, the reset succeeded.')}
 }
 async function resetCounts(){
  if(!confirm('Reset today and lifetime to zero and erase local history? This cannot be undone.'))return;
