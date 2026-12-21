@@ -9,6 +9,8 @@ struct HistoryEntry {
   uint32_t uptimeS;
   int16_t  requested;
   int16_t  beans;              // counted by the beam
+  int16_t dryRecoveries, samples, minSum, recoveries;
+  bool motorRun;
   float    chance;             // -1 = not a roll
   char     status[16];         // running ok miss jammed empty timeout stopped driver_error low_power beam_blocked
   char     source[32];
@@ -29,6 +31,7 @@ struct StartResult {
   HistoryEntry entry{};        // the history entry (refusals that never touch the motor have none: id is empty)
 };
 
+bool queueDejam(int level);
 void dispenseBegin();                                  // creates the motor task
 StartResult dispenseStart(const DispenseRequest &req);
 bool dispenseWait(const char *id, uint32_t maxMs, HistoryEntry &out);   // true when finished

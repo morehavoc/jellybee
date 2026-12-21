@@ -13,7 +13,8 @@ static long stepPos = 0;
 static volatile bool stopFlag = false;
 static bool wentDry = false, watchJam = false, sgFault = false;
 static int  wWindow[SG_WINDOW], wSamples = 0, wSum = 0;
-static uint32_t lastSg = 0;
+static int sampleCount, minSum;
+static unsigned faultReading = 0;
 
 static uint32_t stepIntervalUs() { return (uint32_t)(1000000.0f / (DEG_PER_SEC / 360.0f * STEPS_PER_REV)); }
 
@@ -69,6 +70,8 @@ static int turn(long steps, int stopAfterBeans = 0, bool watch = false) {
   long sinceBean = 0, dryLimit = (long)DRY_POCKETS * STEPS_PER_REV / POCKETS;
   int got = 0; wentDry = false;
   uint32_t tNext = micros();
+  // Time the first load sample from motion start, excluding idle and enable settle.
+  uint32_t lastSg = millis();
   bool watching = watch && uartOk && fwd;
   for (long i = 0; i < n && !stopFlag; i++) {
     digitalWrite(PIN_STEP, HIGH); delayMicroseconds(4); digitalWrite(PIN_STEP, LOW);
@@ -83,9 +86,11 @@ static int turn(long steps, int stopAfterBeans = 0, bool watch = false) {
     if (watching && millis() - lastSg >= 100) {
       lastSg = millis();
       unsigned v = driver.SG_RESULT();
-      if (!v || v > 1023) { logf("invalid load reading %u: driver lost?\n", v); motor(false); sgFault = true; stopFlag = true; break; }
+      if (!v || v > 1023) { logf("invalid load reading %u: driver lost?\n", v); motor(false); faultReading = v; sgFault = true; stopFlag = true; break; }
       int slot = wSamples++ % SG_WINDOW;
       wSum -= wWindow[slot]; wWindow[slot] = v; wSum += v;
+      ++sampleCount;
+      if (wSamples >= SG_WINDOW && (minSum < 0 || wSum < minSum)) minSum = wSum;
       if (wSamples >= SG_WINDOW && wSum < SG_TRIP_MEAN * SG_WINDOW) {
         logf("watch jam at %ld (sum %d)\n", stepPos, wSum);
         motor(false); watchJam = true; break;
@@ -101,26 +106,35 @@ static void pause(uint32_t ms) { vTaskDelay(pdMS_TO_TICKS(ms)); }
 
 // Escalating anti-jam: 1 = short reverse, 2 = shimmy, 3 = back 90 deg and return.
 // Beans that fall while clearing are delivered, so they count.
-static int recoverJam(int level) {
+static bool recoveryFault = false;
+static bool abortRecovery() {
+  if (stopFlag) return true;
+  if (!driver.test_connection()) return false;
+  motor(false);
+  recoveryFault = stopFlag = true;
+  return true;
+}
+static int recoverJam(int level, int target = 0) {
+  recoveryFault = false;
   int got = 0;
+  auto move = [&](long steps, int settle) {
+    if (stopFlag) return false;
+    got += turn(steps, target ? target - got : 0);
+    motor(false);
+    if (!stopFlag) pause(settle);
+    got += beamNewBeans();
+    return !stopFlag && (!target || got < target);
+  };
   if (level <= 1) {
-    logf("anti-jam 1: 20 deg reverse\n");
-    got += turn(-STEPS_PER_REV / 18);
+    move(-STEPS_PER_REV / 18, 300);
   } else if (level == 2) {
-    logf("anti-jam 2: shimmy\n");
     for (int c = 0; c < 3; c++) {
-      got += turn(-STEPS_PER_REV / 72); motor(false); pause(300);
-      if (stopFlag || driver.test_connection()) return got;
-      got += turn(+STEPS_PER_REV / 72); motor(false); pause(300);
-      if (stopFlag || driver.test_connection()) return got;
+      if (!move(-STEPS_PER_REV / 72, 300) || abortRecovery()) break;
+      if (!move(+STEPS_PER_REV / 72, 300) || abortRecovery()) break;
     }
-  } else {
-    logf("anti-jam 3: 90 deg back and return\n");
-    got += turn(-STEPS_PER_REV / 4); motor(false); pause(500);
-    if (stopFlag || driver.test_connection()) return got;
-    got += turn(+STEPS_PER_REV / 4);
+  } else if (move(-STEPS_PER_REV / 4, 500) && !abortRecovery()) {
+    move(+STEPS_PER_REV / 4, 300);
   }
-  motor(false); pause(300);
   return got;
 }
 
@@ -131,6 +145,20 @@ static int finish() { pause(LATE_BEAN_MS); int late = beamNewBeans(); motor(fals
 static char lastJog[160] = "No jog since restart";
 String jogReport() { StateLock l; return String(lastJog); }
 #endif
+void motorArmJob() { stopFlag = false; }
+MoveResult motorDejam(int level) {
+  MoveResult r;
+  if (stopFlag || level < 1 || level > 3) { r.stopped = true; return r; }
+  beamDiscardEdges();
+  uint32_t before = beamBeans;
+  r.recoveries = 1;
+  recoverJam(level);
+  finish();
+  r.counted = beamBeans - before;
+  r.driverFault = recoveryFault;
+  r.stopped = stopFlag && !recoveryFault;
+  return r;
+}
 int motorTurnPlain(long steps) {
   stopFlag = false;
   beamDiscardEdges();
@@ -158,46 +186,69 @@ int motorTurnPlain(long steps) {
   return beamBeans - before;
 }
 
-// Bench dispense(): the ladder starts at level 1 for each request and resets after a full clean rotation; it
-// ends as jammed after level 3 fails or after JAM_MAX_TRIPS trips. Travel is bounded by (want + 3) pockets.
+// One shared ladder per request. Each retry restores at most four pitches of lost travel.
 MoveResult motorDispense(int want) {
   MoveResult r; r.want = want;
-  stopFlag = false; sgFault = false;
+  sampleCount = 0; minSum = -1;
+  sgFault = false;
   beamDiscardEdges();
   uint32_t before = beamBeans;
   long pitch = STEPS_PER_REV / POCKETS;
   long budget = (want + BUDGET_EXTRA_POCKETS) * pitch;
   long start = stepPos;
   int seen = 0, level = 0, trips = 0;
-  long clean = 0;
+  recoveryFault = false;
   bool solid = false, dry = false;
+  // Once per accepted dispense. Keep the beam armed through the direction change.
+  if (!stopFlag && want > 0) {
+    seen = turn(-PRE_REVERSE_STEPS, want);
+    if (!stopFlag) pause(PRE_PAUSE_MS);
+    seen += beamNewBeans();
+  }
+  bool park = false;
   while (seen < want && !stopFlag) {
     long remaining = budget - (stepPos - start);
     if (remaining <= 0) break;
     watchJam = false; wSamples = wSum = 0;
     memset(wWindow, 0, sizeof wWindow);
-    long posBefore = stepPos;
+    const long segmentStart = stepPos;
     seen += turn(remaining, want - seen, true);
-    dry = wentDry;
-    if (!watchJam) {
-      clean += stepPos - posBefore;
-      if (level && clean >= STEPS_PER_REV) { level = 0; logf("clean turn: anti-jam ladder reset\n"); }
-      break;                                   // reached the count, went dry, or stopped
-    }
-    clean = 0;
-    trips++;
-    if (trips >= JAM_MAX_TRIPS || level >= JAM_LADDER_MAX) { solid = true; break; }
-    level++;
-    logf("jam after %ld steps, trying level %d\n", stepPos - start, level);
-    seen += recoverJam(level);
-    if (level == 3) budget += STEPS_PER_REV / 4;   // the 90 deg return forward spends budget
     if (stopFlag) break;
+    if (seen >= want) { park = !watchJam; break; }
+    const bool missing = wentDry && !watchJam;
+    if (!watchJam && !missing) break;
+
+    // Allow a late bean to arrive before deciding to move again.
+    motor(false);
+    pause(LATE_BEAN_MS);
+    int late = beamNewBeans();
+    seen += late;
+    if (seen >= want || stopFlag) break;
+    if (!beamClear()) { solid = true; break; }
+    if (missing && late) continue;
+    if (watchJam) ++trips;
+    if (trips >= JAM_MAX_TRIPS || level >= JAM_LADDER_MAX) {
+      dry = missing;
+      solid = !missing;
+      break;
+    }
+    if (abortRecovery()) break;
+    ++level;
+    ++r.recoveries;
+    if (missing) ++r.dryRecoveries;
+    budget += min(stepPos - segmentStart, DRY_POCKETS * pitch);
+    seen += recoverJam(level, want - seen);
+    if (stopFlag || seen >= want) break;
+    if (!beamClear()) { solid = true; break; }
+    if (abortRecovery()) break;
   }
   long remaining = budget - (stepPos - start);
-  if (seen >= want && !stopFlag && !solid && PARK_STEPS > 0 && remaining > 0)
+  if (park && !stopFlag && PARK_STEPS > 0 && remaining > 0)
     turn(min(remaining, PARK_STEPS));
   r.stopped = stopFlag && !sgFault;
-  r.driverFault = sgFault;
+  r.samples = sampleCount; r.minSum = minSum;
+  r.driverFault = sgFault || recoveryFault;
+  if (sgFault) r.loadReading = faultReading;
   finish();
   stopFlag = false;
   r.counted = beamBeans - before;

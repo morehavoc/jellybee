@@ -24,6 +24,7 @@ button.warn{background:#e8553e;color:#fff}
 button:disabled{opacity:.5}
 .big button{font-size:1.5em;padding:18px 0}
 input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #d9c49a;box-sizing:border-box;width:100%;background:#fff}
+input[type=color]{height:46px;padding:3px;cursor:pointer}
 input[type=range]{padding:0}
 label{font-weight:600;display:block;margin:12px 0 4px}
 .sw{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px;font-weight:600}
@@ -38,6 +39,7 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
 .bad{color:#c0392b}
 .key{font-family:ui-monospace,monospace;font-size:1.1em;word-break:break-all;background:#fff3c4;padding:8px;border-radius:8px}
 .hide{display:none}
+#lights div{margin:8px 0}#lights small{display:block;padding:8px 10px;border-left:3px solid var(--honey)}
 [hidden]{display:none!important}</style></head><body><main>
 <header><h1>&#x1F41D; Jellybee</h1>
 <nav id="nav" hidden><button class="alt" id="tabHome" onclick="tab('home')">Home</button><button class="alt" id="tabSet" onclick="tab('set')">Settings</button><button class="alt" onclick="tab('debug')">Debug</button></nav></header>
@@ -54,6 +56,13 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
 <div id="controls" hidden><section id="debug" class="hide">
 <h2>Hardware check</h2><p id="readings" style="white-space:pre-line">Waiting for readings…</p>
 <button onclick="post('/api/sound/preview',{})">Play chime</button>
+<div class="card"><h2>Manual de-jam</h2>
+<p>Keep hands clear. Beans may fall. Unplug before touching the wheel.</p>
+<label for="moveLevel">One move per press</label>
+<select id="moveLevel"><option value="1">1 · Reverse 20°</option><option value="2">2 · Shimmy three times</option><option value="3">3 · Reverse 90° and return</option></select>
+<div class="row" style="margin-top:10px"><button id="dejam" disabled onclick="dejamOnce()">De-jam</button>
+<button id="jamStop" class="warn" disabled onclick="stopRecovery()">Stop</button></div>
+<p id="jamResult" role="status"></p></div>
 <div id="bench" class="hide"><p>Empty hopper only. Secure the motor and keep clear.</p>
 <button id="jog" onclick="jogMotor()">Turn one pocket</button></div>
 </section>
@@ -77,6 +86,13 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
  </div>
  <p class="soft" id="sLine"></p>
 </div>
+<div class="card" id="lights"><h2>What the lights mean</h2>
+ <div><b><span style="color:#cf7900">●</span> Amber blinking</b> · No further drops after recovery. Check the hopper. If full, the wheel may be stuck.</div>
+ <div><b><span style="color:#c63329">●</span> Red pulsing</b> · Jam. Automatic recovery gave up.</div>
+ <small>Unplug before clearing the wheel or chute. Both warnings clear after 30 minutes or when dispensing starts again.</small>
+ <div><b><span style="color:#2475ce">●</span> Blue chase</b> · Wi-Fi setup. Join Jellybee-Setup.</div>
+ <div><b>Slow chase</b> · Ready. <b>Fast chase</b> · Dispensing. <b>Warm flash</b> · Bean detected.</div>
+</div>
 <div class="card"><h2>Recent</h2><ul id="hist"></ul><small>Kept since the last restart.</small></div>
 </section>
 
@@ -93,6 +109,10 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
 </div>
 <div class="card"><h2>Lights</h2>
  <div class="sw">Lights on<input id="ledon" type="checkbox" onchange="save({leds_on:this.checked})"></div>
+ <label for="infinityColor">Infinity symbol</label>
+ <input type="color" id="infinityColor" onchange="save({infinity_color:parseInt(this.value.slice(1),16)})">
+ <label for="glowColor">Cylinder glow</label>
+ <input type="color" id="glowColor" onchange="save({glow_color:parseInt(this.value.slice(1),16)})">
  <label for="bri">Brightness <span id="briN"></span></label><input id="bri" type="range" min="0" max="100" oninput="briN.textContent=this.value" onchange="save({brightness:+this.value})">
 </div>
 <div class="card"><h2>Webhook</h2>
@@ -116,6 +136,7 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
  <small>The day (and the daily cap) starts at midnight here.</small>
 </div>
 <div class="card"><h2>Key</h2>
+ <p><a href="/api/docs" target="_blank" rel="noopener">API reference · REST, webhooks and MCP</a></p>
  <p class="soft">Apps, scripts and AIs use this key (Authorization: Bearer ...).</p>
  <div class="key" id="keyCur"></div>
  <div class="row" style="margin-top:10px"><button class="alt" id="keyToggle" onclick="toggleKey()">Show key</button>
@@ -152,6 +173,22 @@ async function call(path,opt={}){
   j._code=r.status;return j;
 }
 function post(path,body){return call(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+let jamPending=false;
+async function stopRecovery(){
+ try{const r=await post('/api/stop',{});if(!r.ok)throw Error();$('jamResult').textContent='Stop requested.'}
+ catch{$('jamResult').textContent='Stop unconfirmed. Disconnect power if needed.'}
+}
+async function dejamOnce(){
+ const sel=$('moveLevel');
+ if(jamPending||busy||!confirm(sel.selectedOptions[0].textContent+'? Keep clear. Beans may fall.'))return;
+ jamPending=true;$('dejam').disabled=true;$('jamStop').disabled=false;
+ try{
+ const r=await post('/api/dejam',{level:+sel.value,confirm:'DEJAM'});
+ if(!r.ok)alert(r.error||'Check history before retrying.');
+ else $('jamResult').textContent='Queued…';
+ }catch{alert('Response lost. Check history before retrying.')}
+ jamPending=false;refresh();
+}
 async function jogMotor(){
  if(!confirm('Hopper empty and wheel clear? Turn 45°?'))return;
  $('jog').disabled=true;
@@ -215,8 +252,18 @@ async function refresh(){
   clearTimeout(timer);
   try{
     const s=await call('/api/status');
-    $('readings').textContent=[s.power.sensed?s.power.volts+' V':'Supply voltage unmonitored', 'Beam '+s.beam,'Driver '+s.driver,...(s.bench?[s.jog]:[]),s.busy?'Busy':'Idle','Network '+s.wifi.mode,'Uptime '+s.uptime_s+' s',s.free_heap+' bytes free RAM'].join('\n');
+    const diag=s.last?.recovery_attempts==null?[]:[
+      'Recovery attempts: '+s.last.recovery_attempts,
+      'Triggered by missing drops: '+s.last.no_drop_recoveries,
+      'Load samples: '+s.last.load_samples,
+      'Lowest 15-sample average: '+(s.last.min_load_mean??'no full window')+' (jam below 64)'];
+    $('readings').textContent=[...diag,s.power.sensed?s.power.volts+' V':'Supply voltage unmonitored', 'Beam '+s.beam,'Driver '+s.driver,...(s.bench?[s.jog]:[]),s.busy?'Busy':'Idle','Network '+s.wifi.mode,'Uptime '+s.uptime_s+' s',s.free_heap+' bytes free RAM'].join('\n');
     $('bench').classList.toggle('hide',!s.bench);
+    $('dejam').disabled=jamPending||s.busy||s.power.ok===false||s.beam!=='clear';
+    $('jamStop').disabled=!jamPending&&!s.busy;
+    if(s.last?.source==='Debug')$('jamResult').textContent=s.last.message;
+    else if(s.beam==='blocked')$('jamResult').textContent='Beam blocked. Unplug before clearing.';
+    else if(!jamPending)$('jamResult').textContent='';
     $('jog').disabled=s.busy||s.power.ok===false;
     $('sToday').textContent=s.today;$('sLeft').textContent=s.left_today;$('sTotal').textContent=s.total;
     $('sVolt').textContent=s.power.sensed?s.power.volts.toFixed(1)+' V':'N/A';$('sVolt').className=s.power.ok===false?'bad':'';
@@ -237,6 +284,9 @@ async function loadSettings(){
     const s=await call('/api/settings');
     $('cap').value=s.daily_cap;$('per').value=s.per_call_max;$('per').max=s.per_call_hard_limit;
     $('vol').value=s.volume;$('volN').textContent=s.volume;$('mute').checked=s.muted;
+    const hex=n=>'#'+n.toString(16).padStart(6,'0');
+    $('infinityColor').value=hex(s.infinity_color);
+    $('glowColor').value=hex(s.glow_color);
     $('bri').value=s.brightness;$('briN').textContent=s.brightness;$('ledon').checked=s.leds_on;
     $('whu').value=s.webhook_url;$('whtState').textContent=s.webhook_token_set?'(set, hidden)':'(none)';$('whv').value=s.webhook_value;
     const tz=$('tz');if(![...tz.options].some(o=>o.value==s.tz)){const o=document.createElement('option');o.value=o.textContent=s.tz;tz.add(o)}

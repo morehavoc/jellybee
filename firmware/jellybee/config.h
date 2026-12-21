@@ -3,7 +3,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define JB_VERSION "1.0.0-rc8"
+#define JB_VERSION "1.0.0-rc14"
 
 // ---------------------------------------------------------------- pins
 constexpr bool HAS_VSENSE = false; // J18 left open on the assembled board
@@ -25,13 +25,15 @@ constexpr int      POCKETS         = 8;
 constexpr float    DEG_PER_SEC     = 60.0f;  // the StallGuard threshold below is only valid at this speed
 constexpr uint16_t MOTOR_MA        = 1000;   // RMS current set over UART
 constexpr uint32_t ENABLE_SETTLE_MS = 300;   // StealthChop tunes at standstill; 5 ms made the first move rattle
+constexpr long PRE_REVERSE_STEPS = (STEPS_PER_REV * 8 + 180) / 360; // nearest step to 8 degrees
+constexpr uint32_t PRE_PAUSE_MS = 100;
 constexpr long     PARK_STEPS      = 40;     // extra steps after the last bean so the disc stops between pockets
-constexpr int      DRY_POCKETS     = 6;      // this many pockets with no bean = empty (2-3 under the guard start empty)
+constexpr int      DRY_POCKETS     = 4;      // consecutive pocket pitches without a drop trigger recovery
 constexpr long     BUDGET_EXTRA_POCKETS = 3; // travel budget per request = (count + 3) pockets
 constexpr int      JAM_LADDER_MAX  = 3;      // 1 reverse 20 deg, 2 shimmy, 3 back 90 deg and return; then "jammed"
 constexpr int      JAM_MAX_TRIPS   = 6;      // trips spread out over one request also end it as jammed
 constexpr int      SG_WINDOW       = 15;     // StallGuard rolling window (one reading every 100 ms)
-constexpr int      SG_TRIP_MEAN    = 60;     // rolling mean below this = jam (v0.12, was 64)
+constexpr int      SG_TRIP_MEAN    = 64;     // Dec 12 jam averages reached 62.9
 constexpr uint32_t MIN_BEAN_US     = 1000;   // shorter blips are noise; 1014 us was a real grazing bean
 constexpr uint32_t LATE_BEAN_MS    = 400;    // after stopping, wait for a falling bean to clear the beam
 constexpr int      HARD_MAX_PER_CALL = 40;   // the mechanism's own limit, whatever the settings say
@@ -79,7 +81,8 @@ constexpr uint32_t WIFI_RETRY_MS        = 180000;  // while in the setup AP, ret
 constexpr size_t   MAX_BODY        = 4096;         // larger request bodies get 413
 constexpr int      HISTORY_LEN     = 50;
 constexpr uint32_t WAIT_MAX_MS     = 60000;        // "wait": true blocks at most this long
-constexpr const char *DEFAULT_TZ   = "EST5EDT,M3.2.0,M11.1.0";  // America/New_York
+constexpr const char *DEFAULT_TZ   = "PST8PDT,M3.2.0,M11.1.0";  // America/Los_Angeles
+constexpr uint32_t DEFAULT_HONEY = 0xff8c0a;
 
 // Settings defaults and limits
 constexpr int DEFAULT_DAILY_CAP   = 30;

@@ -9,7 +9,12 @@
 #include <driver/rmt_tx.h>
 
 struct RGB { float r, g, b; };
-static const RGB HONEY = {255, 140, 10}, WARM = {255, 190, 110}, AMBER = {255, 100, 0},
+static RGB rgb(uint32_t c) {
+  return {float((c >> 16) & 255), float((c >> 8) & 255), float(c & 255)};
+}
+// Only the LED task accesses these frame colors.
+static RGB infinityTint, glowTint, headTint;
+static const RGB WARM = {255, 190, 110}, AMBER = {255, 100, 0},
                  RED = {255, 0, 0}, EMBER = {255, 45, 0}, BLUE = {20, 70, 255}, OFF = {0, 0, 0};
 
 static RGB px[LED_TOTAL];
@@ -39,21 +44,21 @@ static void drawBee(float pos, float level, int tail) {
     float k = 0;
     if (d < tail) k = (1 - d / tail) * (1 - d / tail);
     else if (d > FIG8_STEPS - 1) k = d - (FIG8_STEPS - 1);   // the LED the head is moving onto fades in
-    if (k > 0) add(fig(beeOffset(i)), mul(mix(HONEY, WARM, k), k * level));
+    if (k > 0) add(fig(beeOffset(i)), mul(mix(infinityTint, headTint, k), k * level));
   }
 }
 
 static void renderIdle(float t) {
   float breath = 0.18f + 0.22f * wave(t, 6.0f);
-  for (int i = 0; i < RIM_COUNT; i++) rim(i) = mul(HONEY, breath);
-  for (int i = 0; i < FIG8_COUNT; i++) fig(i) = mul(HONEY, 0.05f);
+  for (int i = 0; i < RIM_COUNT; i++) rim(i) = mul(glowTint, breath);
+  for (int i = 0; i < FIG8_COUNT; i++) fig(i) = mul(infinityTint, 0.05f);
   drawBee(fmodf(t / 5.0f, 1.0f) * FIG8_STEPS, 0.8f, 4);
 }
 
 static void renderDispensing(float t) {
   for (int i = 0; i < RIM_COUNT; i++)
-    rim(i) = mul(HONEY, 0.45f + 0.25f * sinf(2 * PI * ((float)i / RIM_COUNT - t)));
-  for (int i = 0; i < FIG8_COUNT; i++) fig(i) = mul(HONEY, 0.08f);
+    rim(i) = mul(glowTint, 0.45f + 0.25f * sinf(2 * PI * ((float)i / RIM_COUNT - t)));
+  for (int i = 0; i < FIG8_COUNT; i++) fig(i) = mul(infinityTint, 0.08f);
   drawBee(fmodf(t, 1.0f) * FIG8_STEPS, 1.0f, 5);
 }
 
@@ -109,6 +114,13 @@ static void ledTask(void *) {
     float t = (millis() % 3600000UL) / 1000.0f;
     for (int i = 0; i < LED_TOTAL; i++) px[i] = OFF;
 
+    bool on; int bright;
+    { StateLock l;
+      on = settings.ledsOn; bright = settings.brightness;
+      infinityTint = rgb(settings.infinityColor);
+      glowTint = rgb(settings.glowColor);
+      headTint = settings.infinityColor == DEFAULT_HONEY ? WARM : infinityTint;
+    }
     if (beamBeans != seenBeans) { seenBeans = beamBeans; flash = 1.0f; }   // "bean dropped" sparkle
     flash *= 0.85f;                                                        // ~0.3 s decay at 40 fps
 
@@ -124,8 +136,6 @@ static void ledTask(void *) {
       for (int i = 0; i < FIG8_COUNT; i++) add(fig(i), mul(WARM, flash * 0.5f));
     }
 
-    bool on; int bright;
-    { StateLock l; on = settings.ledsOn; bright = settings.brightness; }
     encode(on ? bright / 100.0f : 0.0f);
     rmt_transmit_config_t tc = {};
     if (rmt_transmit(channel, encoder, frame, sizeof frame, &tc) == ESP_OK) rmt_tx_wait_all_done(channel, 100);

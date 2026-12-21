@@ -21,6 +21,31 @@ static void replyError(const String &id, int code, const String &msg) {
   webSendJson(200, o.text());
 }
 
+static const char FIELD_GUIDE[] =
+  "status: name and version identify firmware. bench=true adds a one-pocket service jog in web Debug. "
+  "It moves real hardware. Normal dispenses still count and enforce caps. Missing bench means gift build. "
+  "jog describes only the last service turn since boot: uptime, commanded pulses, enable, driver microstep counter MSCNT "
+  "and raw DRV status bits. These cannot confirm physical movement. busy includes maintenance. "
+  "beam is the chute sensor. driver is the most recent configuration check. power.sensed=false means volts and ok are unknown. "
+  "wifi.mode is station, setup, or both. connected indicates router link, ssid network, rssi signal in dBm, ip local address. "
+  "free_heap is available RAM in bytes. webhook reports the latest outgoing delivery. "
+  "time is device local with UTC offset, null without clock sync. uptime_s is seconds since boot. tz is the POSIX zone. "
+  "counter_day is the saved local YYYYMMDD (0 unknown). Unsynced clocks retain the previous bucket. "
+  "today counts sensor detections credited on completion. The day rolls on the next check after a local date change. "
+  "daily_cap limits today, left_today is remaining, per_call_max limits one request. total persists until reset. "
+  "last is the latest history entry or null. History retains 50 entries since boot or reset, newest first. "
+  "id identifies an attempt. time and uptime_s mark its start. requested is the target. beans is the detected count, "
+  "including partial deliveries on faults. chance is the optional probability for the whole request. source identifies caller, "
+  "reason is caller text, message gives detail. status: running=in progress, ok=target reached, miss=chance roll lost, "
+  "empty=no further detections after recovery, timeout=travel budget reached (even with an empty hopper), stopped=stop requested, "
+  "jammed=recovery exhausted, driver_error=driver or load fault, beam_blocked=chute obstructed, low_power=sensed supply low. "
+  "Four consecutive pocket pitches without a drop trigger recovery. no_drop_recoveries counts these attempts. recovery_attempts counts unjam routines started, load_samples counts valid readings, "
+  "min_load_mean is the lowest 15-reading average (null without a full window). Below 64 trips detection. "
+  "Empty or timeout can also mean a stuck wheel. No position feedback. "
+  "Debug recovery_done means manual moves ended. Wheel movement is unverified. "
+  "A short preventive reverse before dispensing counts drops but is excluded from recovery_attempts. "
+  "Check history by id before considering another request. Never retry automatically.";
+
 static String toolsList() {
   int cap, perCall;
   { StateLock l; cap = settings.dailyCap; perCall = settings.perCallMax; }
@@ -32,6 +57,9 @@ static String toolsList() {
                         "(up to a minute) and returns how many the sensor actually counted.";
   JsonOut o;
   o.obj().arr("tools");
+  o.obj().str("name", "help")
+   .str("description", "Read the Jellybee field guide for all status and history fields, bench, jog, time zones, limits and faults. No motion.")
+   .obj("inputSchema").str("type", "object").obj("properties").end().end().end();
   o.obj().str("name", "dispense").str("description", dispenseHelp)
    .obj("inputSchema").str("type", "object")
     .obj("properties")
@@ -43,7 +71,7 @@ static String toolsList() {
    .end().end();
   o.obj().str("name", "status")
    .str("description", "Jellybee status: beans dispensed today and left under the daily cap, per-call max, all-time "
-                       "total, the last result, power and Wi-Fi.")
+                       "total, the last result, power and Wi-Fi. bench=true adds a real service jog. Use help for field meanings.")
    .obj("inputSchema").str("type", "object").obj("properties").end().end().end();
   o.obj().str("name", "history").str("description", "Recent dispenses since the last restart, newest first (up to 50).")
    .obj("inputSchema").str("type", "object")
@@ -62,7 +90,9 @@ static String toolResult(const String &text, const String &data, bool isError) {
 static void toolsCall(const String &id, const JsonIn &j) {
   String name;
   j.getStr("params.name", name);
-  if (name == "dispense") {
+  if (name == "help") {
+    reply(id, toolResult(FIELD_GUIDE, "", false));
+  } else if (name == "dispense") {
     DispenseOutcome d = apiDispense(j, "params.arguments.", clientName, true);
     if (d.error.length()) return reply(id, toolResult(d.error, d.json, true));
     const HistoryEntry &e = d.entry;
@@ -80,6 +110,15 @@ static void toolsCall(const String &id, const JsonIn &j) {
     String text = "Today " + String(today) + " of " + String(cap) + " beans (" + String(left) + " left), max " + String(per) +
                   " per call, " + String(total) + " all time." + (!sensed ? " Supply voltage unmonitored." : ok ? "" : " Power is low: needs a USB-C charger.") +
                   (busy ? " Busy dispensing now." : "");
+    String zone, now;
+    long day = 0;
+    st.getStr("tz", zone); st.getStr("time", now); st.getInt("counter_day", day);
+    text += " Counter date " + String(day) + " (YYYYMMDD, 0 unknown), " + zone + ". ";
+    text += now.length() ? "Local time " + now + "." : String("Clock unsynced. Saved counts retained.");
+    text += " Only sensor-counted beans use the cap, including partial results. Zero-bean timeouts cost zero.";
+#ifdef JB_BENCH
+    text += " Bench firmware adds Debug jog. This is real hardware with normal dispense limits.";
+#endif
     reply(id, toolResult(text, s, false));
   } else if (name == "history") {
     long limit = 10;
@@ -110,7 +149,7 @@ static void handleMcp() {
      .obj("capabilities").obj("tools").boolean("listChanged", false).end().end()
      .obj("serverInfo").str("name", "jellybee").str("title", "Jellybee jelly bean dispenser").str("version", JB_VERSION).end()
      .str("instructions", "A real jelly bean dispenser on someone's desk. Use dispense to give small rewards; respect the "
-                          "per-call and daily caps (see status). Rewards are best kept small and meaningful.")
+                          "per-call and daily caps (see status). Call help for field meanings before guessing. Bench mode is real. Only sensor detections count.")
      .end();
     reply(id, o.text());
   } else if (method == "ping") {

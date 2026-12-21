@@ -1,4 +1,4 @@
-# Jellybee firmware 1.0.0-rc8
+# Jellybee firmware 1.0.0-rc14
 
 The assembled board leaves J18 (D0) open. Keep HAS_VSENSE false. Voltage and power.ok are null, and the low-voltage warning and cutoff described below apply only to builds with a wired divider. Use the tested 9 V supply. The motor driver UART check remains active.
 
@@ -55,6 +55,8 @@ Settings → Factory reset requires typing RESET. While idle, Jellybee clears it
 
 ## REST API
 
+Full reference in Settings → Key → API reference, or http://jellybee.local/api/docs (page_api.h).
+
 All need `Authorization: Bearer $KEY`; bodies are JSON, at most 4 KB.
 
 ```
@@ -71,7 +73,7 @@ curl -X POST -H "Authorization: Bearer $KEY" $J/api/stop
 ```
 
 Dispense result `status`: `ok`, `miss` (the chance roll), `jammed` (anti-jam ladder exhausted, needs a hand),
-`empty` (6 pockets with no bean), `timeout` (travel budget used up, delivery uncertain), `stopped`, `driver_error`,
+`empty` (no further drops after recovery), `timeout` (travel budget used up, delivery uncertain), `stopped`, `driver_error`,
 `beam_blocked`, `low_power` (under 8.5 V), or `running`. `beans` is what the beam counted. Refusals: 400 bad input or
 over the per-call max, 409 busy (one at a time), 429 over the daily cap, 503 low power. Other endpoints:
 `GET/POST /api/settings` (partial updates), `POST /api/token` (new key), `POST /api/sound/preview`,
@@ -81,7 +83,7 @@ History (last 50) is RAM only; today's count, its date and the all-time total pe
 
 ## MCP
 
-Streamable HTTP at `POST /mcp`, JSON responses (no SSE), protocol 2025-06-18. Tools: `dispense(count, reason,
+Streamable HTTP at `POST /mcp`, JSON responses (no SSE), protocol 2025-06-18. Tools: `help()` (field guide), `dispense(count, reason,
 chance?)` (waits for the result), `status()`, `history(limit?)`. Same Bearer key.
 
 ```
@@ -99,6 +101,8 @@ gets `{"id","beans","value","source","reason","time"}` with `Authorization: Bear
 root CAs in `root_cas.h` (Let's Encrypt, Amazon, Google, DigiCert, Sectigo); add a root there for other services.
 
 ## Lights and sound
+
+Home includes a light guide. rc11 trips below a 15-sample rolling mean of 64. Debug and history show recovery attempts, valid sample count and lowest full-window average.
 
 Idle: honey rim breathing, a bee chasing round the figure eight. Dispensing: faster chase, white flash per bean.
 Jam: red pulse. Empty: amber blink. Under 8.5 V ("needs a USB-C charger"): rim dark, figure eight slowly fills ember
@@ -118,7 +122,7 @@ Pins; motor constants from bench v0.12 (1600 steps/rev, 8 pockets, 60 deg/s, 100
 steps, 6 dry pockets, budget count+3 pockets, ladder 3 levels / 6 trips, StallGuard mean 60 over 15 readings,
 MIN_BEAN_US 1000); voltage divider and the 8.5 V limit; the LED chain (`LED_TOTAL`, `RIM_START`, `RIM_COUNT`,
 `FIG8_START`, `FIG8_COUNT`, `FIG8_CENTER` zero-based crossing offset for the 16-step chase, current cap); audio rate and peak; Wi-Fi
-timeouts; history length; defaults (daily cap 30, per call 10, volume 50, brightness 40, time zone New York).
+timeouts; history length; defaults (daily cap 30, per call 10, volume 50, brightness 40, time zone US Pacific with daylight saving, both LED colors honey #ff8c0a).
 
 ## Files
 
@@ -130,3 +134,13 @@ timeouts; history length; defaults (daily cap 30, per call 10, volume 50, bright
 
 Why no ArduinoJson, HTTPClient, DNSServer, ESP_I2S or the Arduino RMT wrapper: together they pushed the build to
 1.46 MB, over the 1.25 MB slot. The replacements are small and commented.
+
+rc9 starts the 100 ms StallGuard timer after enabling the motor for each watched segment. Invalid samples still stop motion and now report the value and net microsteps. Debug → Turn one pocket requires JB_BENCH and an empty hopper.
+
+rc10 Settings stores infinity_color and glow_color independently as 24-bit RGB integers for idle and dispensing. Setup, alerts and bean sparkles retain their original colors. Existing saved time zones survive upgrades.
+
+rc12 Debug offers one confirmed recovery stage at a time via POST /api/dejam. Stop remains available. Manual recovery logs detected beans without a webhook. Completion cannot establish wheel motion.
+
+rc13 starts each actual dispense with up to 36 reverse microsteps (8.1 degrees), then holds for 100 ms. Beam detections during both phases count. No forward or parking move if already satisfied. Manual de-jam and chance misses are unchanged.
+
+rc14 uses four consecutive pocket pitches without a detection as a second recovery trigger. Each such attempt adds four pitches to the travel budget. Three recovery stages maximum per request shared with load triggers. Recovery drops count and can end the request. A truly empty hopper can also run all three stages.

@@ -10,6 +10,7 @@ struct Settings {
   int    perCallMax = 0;
   int    volume     = 0;   // 0..100
   bool   muted      = false;
+  uint32_t infinityColor, glowColor; // packed RGB
   int    brightness = 0;   // 0..100
   bool   ledsOn     = true;
   String webhookUrl, webhookToken;

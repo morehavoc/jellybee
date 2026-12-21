@@ -10,9 +10,7 @@ Firmware for the Jellybee dispenser (thread t-770afzny). Board: Seeed XIAO ESP32
 - `spin/spin.ino`: first-spin test (2026-12-20). Bench v0.12 plus a one-time autorun at power-up on main power, so the
   motor can be tested without USB attached: 10 s wait, driver UART at 1000 mA (motor stays off if UART fails), one
   pocket, 3 s pause, one full turn, motor off.
-- `jellybee/`: **production firmware 1.0.0-rc1** (2026-12-20): Wi-Fi setup portal, page at http://jellybee.local,
-  REST + MCP with a Bearer key, daily/per-call caps, bench v0.12 dispense logic, LEDs, chime, webhook (Beeminder or
-  JSON), OTA. Compiles (1.30 MB, custom `partitions.csv` with 1.875 MB OTA slots); not yet run on hardware. See
+- `jellybee/`: **production firmware 1.0.0-rc14** (2026-12-21). The installed gift build includes a short reverse before dispensing, automatic recovery based on motor load or missed drops, manual De-jam in Debug, a light guide, and REST and MCP help. See
   `jellybee/README.md` for build, flash, setup, API and MCP.
 - Wiring: `Loose/notes/jellybee-wiring.md` (pin map for the final machine too).
 
@@ -69,3 +67,4 @@ Temporary speaker/speaker.ino uses ESP_I2S from the same Arduino core. Build and
 steady/steady.ino uses the same wiring and isolation as speaker. Compile and upload using steady and /tmp/jb-steady. A precomputed 660 Hz tone at 6400 peak plays for two seconds with fades, then two seconds of digital silence. Listen for ticks during the sustain and gaps.
 
 chime/chime.ino uses the steady test setup with sketch chime and /tmp/jb-chime. Precomputes the original three notes at 6400 peak before starting audio. Repeats every five seconds at 48 kHz.
+Run python3 tests/recovery.py from the firmware root with a C++17 compiler to simulate motor recovery without hardware.

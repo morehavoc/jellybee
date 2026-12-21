@@ -30,6 +30,11 @@ static void entryFields(JsonOut &o, const HistoryEntry &e) {
    .num("requested", (long)e.requested)
    .num("beans", (long)e.beans)
    .str("status", e.status);
+  if (e.motorRun) {
+    o.num("no_drop_recoveries", (long)e.dryRecoveries).num("recovery_attempts", (long)e.recoveries).num("load_samples", (long)e.samples);
+    if (e.minSum < 0) o.null("min_load_mean");
+    else o.num("min_load_mean", (double)e.minSum / SG_WINDOW, 2);
+  }
   if (e.chance >= 0) o.num("chance", e.chance, 3);
   o.str("source", e.source).str("reason", e.reason).str("message", e.detail);
 }
@@ -50,16 +55,18 @@ String apiHistoryJson(int limit) {
 }
 
 String apiStatusJson() {
-  int cap, perCall; uint32_t today, total;
+  int cap, perCall; uint32_t today, total, day; String zone;
   {
     StateLock l;
     rollDayIfNeeded();
+    day = counters.day; zone = settings.tz;
     cap = settings.dailyCap; perCall = settings.perCallMax; today = counters.today; total = counters.total;
   }
   JsonOut o;
   o.obj()
    .str("name", "Jellybee").str("version", JB_VERSION)
    .boolean("busy", dispenseBusy())
+   .str("tz", zone).num("counter_day", (long)day)
    .num("today", (long)today).num("daily_cap", (long)cap).num("left_today", (long)max(0, cap - (int)today))
    .num("per_call_max", (long)perCall).num("total", (long)total);
   HistoryEntry last;

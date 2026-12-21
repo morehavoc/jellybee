@@ -29,6 +29,8 @@ void settingsLoad() {
   settings.perCallMax   = prefs.getInt("percall", DEFAULT_PER_CALL);
   settings.volume       = prefs.getInt("vol", DEFAULT_VOLUME);
   settings.muted        = prefs.getBool("mute", false);
+  settings.infinityColor = prefs.getUInt("infinity", DEFAULT_HONEY);
+  settings.glowColor = prefs.getUInt("glow", DEFAULT_HONEY);
   settings.brightness   = prefs.getInt("bright", DEFAULT_BRIGHTNESS);
   settings.ledsOn       = prefs.getBool("ledson", true);
   settings.webhookUrl   = prefs.getString("whurl", "");
@@ -74,6 +76,8 @@ void settingsSaveIfIdle(bool motorBusy) {
     prefs.putInt("percall", settings.perCallMax);
     prefs.putInt("vol", settings.volume);
     prefs.putBool("mute", settings.muted);
+    prefs.putUInt("infinity", settings.infinityColor);
+    prefs.putUInt("glow", settings.glowColor);
     prefs.putInt("bright", settings.brightness);
     prefs.putBool("ledson", settings.ledsOn);
     prefs.putString("whurl", settings.webhookUrl);

@@ -133,6 +133,7 @@ StartResult dispenseStart(const DispenseRequest &req) {
   r.entry = newEntry(req, "running");
   strlcpy(r.entry.detail, "Dispensing...", sizeof r.entry.detail);
   Job j = { histAdd(r.entry), req.count, 0, req.service };
+  motorArmJob(); // latch any Stop from queue time through driver setup
   busy = true;
   xQueueSend(jobs, &j, 0);
   r.http = 202;
@@ -145,6 +146,23 @@ bool dispenseServiceTurn(long steps) {
   busy = true;
   Job j = { -1, 0, steps, true };
   if (xQueueSend(jobs, &j, 0) == pdTRUE) return true;
+  busy = false;
+  return false;
+}
+
+bool queueDejam(int level) {
+  StateLock l;
+  if (dispenseBusy() || level < 1 || level > 3 || uxQueueSpacesAvailable(jobs) == 0) return false;
+  DispenseRequest req{};
+  req.source = "Debug";
+  req.reason = "De-jam level " + String(level);
+  req.chance = -1;
+  HistoryEntry e = newEntry(req, "running");
+  strlcpy(e.detail, "Manual de-jam in progress", sizeof e.detail);
+  motorArmJob();
+  busy = true;
+  Job job = { histAdd(e), 0, level, true };
+  if (xQueueSend(jobs, &job, 0) == pdTRUE) return true;
   busy = false;
   return false;
 }
@@ -162,13 +180,29 @@ static void runDispense(const Job &j) {
   } else if (!motorDriverConfigure()) {
     status = "driver_error";
     strlcpy(detail, "The motor driver is not answering: check the 9 V power.", sizeof detail);
+  } else if (j.service && j.want == 0) {
+    m = motorDejam(j.steps);
+    e.motorRun = true;
+    e.minSum = -1;
+    e.recoveries = m.recoveries;
+    status = m.driverFault ? "driver_error" : m.stopped ? "stopped" : "recovery_done";
+    snprintf(detail, sizeof detail, "De-jam %ld %s. %d detected. Check wheel.", j.steps,
+      m.driverFault ? "driver fault" : m.stopped ? "stopped" : "finished", m.counted);
   } else {
     m = motorDispense(j.want);
+    e.motorRun = true;
+    e.dryRecoveries = m.dryRecoveries;
+    e.samples = m.samples;
+    e.minSum = m.minSum;
+    e.recoveries = m.recoveries;
     if (m.solid)            { status = "jammed";  snprintf(detail, sizeof detail, "Jammed: %d of %d beans, then stuck. Needs a hand.", m.counted, j.want); }
-    else if (m.driverFault) { status = "driver_error"; snprintf(detail, sizeof detail, "Motor driver stopped answering after %d beans.", m.counted); }
+    else if (m.driverFault && m.stopped) {
+      status = "driver_error"; strlcpy(detail, "Driver lost during recovery.", sizeof detail);
+    }
+    else if (m.driverFault) { status = "driver_error"; snprintf(detail, sizeof detail, "Invalid motor load %u after %ld microsteps (%d beans).", m.loadReading, m.steps, m.counted); }
     else if (m.stopped)     { status = "stopped"; snprintf(detail, sizeof detail, "Stopped after %d beans.", m.counted); }
     else if (m.counted >= j.want) { status = "ok"; snprintf(detail, sizeof detail, "%d bean%s.", m.counted, m.counted == 1 ? "" : "s"); }
-    else if (m.dry)         { status = "empty";   snprintf(detail, sizeof detail, "Only %d of %d: the hopper looks empty (or the beam is blind).", m.counted, j.want); }
+    else if (m.dry)         { status = "empty";   snprintf(detail, sizeof detail, "Only %d of %d: no further drops after recovery. Check hopper, wheel and sensor.", m.counted, j.want); }
     else                    { status = "timeout"; snprintf(detail, sizeof detail, "Only %d of %d before the travel limit: delivery uncertain.", m.counted, j.want); }
   }
   ledsSetDispensing(false);

@@ -10,6 +10,7 @@
 #include "dispense.h"
 #include "util.h"
 #include "page_main.h"
+#include "page_api.h"
 #include "page_setup.h"
 #include <WiFi.h>
 #include <Update.h>
@@ -100,6 +101,8 @@ static String settingsJson() {
    .num("per_call_hard_limit", (long)HARD_MAX_PER_CALL)
    .num("volume", (long)settings.volume)
    .boolean("muted", settings.muted)
+   .num("infinity_color", (long)settings.infinityColor)
+   .num("glow_color", (long)settings.glowColor)
    .num("brightness", (long)settings.brightness)
    .boolean("leds_on", settings.ledsOn)
    .str("webhook_url", settings.webhookUrl)
@@ -122,6 +125,12 @@ static void handleSettingsPost() {
   if (!webCheckAuth()) return;
   JsonIn j(body);
   if (!bodyIsObject(j)) return;
+  long infinityColor = 0, glowColor = 0;
+  bool hasInfinity = j.type("infinity_color") != JsonIn::NONE;
+  bool hasGlow = j.type("glow_color") != JsonIn::NONE;
+  if ((hasInfinity && (!j.getInt("infinity_color", infinityColor) || infinityColor < 0 || infinityColor > 0xffffff)) ||
+      (hasGlow && (!j.getInt("glow_color", glowColor) || glowColor < 0 || glowColor > 0xffffff)))
+    return webSendError(400, "Colors must be RGB integers from 0 to 16777215.");
   // Check everything first so a bad field changes nothing.
   String url, tz, whTok, whVal;
   bool hasUrl = j.getStr("webhook_url", url), hasTz = j.getStr("tz", tz);
@@ -140,6 +149,8 @@ static void handleSettingsPost() {
     if (j.getInt("per_call_max", n)) settings.perCallMax = constrain(n, 1L, (long)HARD_MAX_PER_CALL);
     if (j.getInt("volume", n))       settings.volume = constrain(n, 0L, 100L);
     if (j.getBool("muted", b))       settings.muted = b;
+    if (hasInfinity) settings.infinityColor = infinityColor;
+    if (hasGlow) settings.glowColor = glowColor;
     if (j.getInt("brightness", n))   settings.brightness = constrain(n, 0L, 100L);
     if (j.getBool("leds_on", b))     settings.ledsOn = b;
     if (hasUrl)                      settings.webhookUrl = url;
@@ -283,12 +294,24 @@ void webBegin() {
   server.collectHeaders(headers, 3);
   server.enableCORS(true);
   server.on("/", HTTP_GET, [] { sendPage(netSetupMode() && !netConnected() ? PAGE_SETUP : PAGE_MAIN); });
+  server.on("/api/docs", HTTP_GET, [] { sendPage(PAGE_API); });
   server.on("/app", HTTP_GET, [] { sendPage(PAGE_MAIN); });
   server.on("/wifi", HTTP_GET, [] { sendPage(PAGE_SETUP); });
   server.on("/api/settings", HTTP_GET, [] { if (webCheckAuth()) webSendJson(200, settingsJson()); });
   webOnBody("/api/settings", HTTP_POST, handleSettingsPost);
   webOnBody("/api/claim", HTTP_POST, handleClaim);
   webOnBody("/api/token", HTTP_POST, handleNewToken);
+  webOnBody("/api/dejam", HTTP_POST, [] {
+    if (!webCheckAuth()) return;
+    JsonIn j(body);
+    long level;
+    String confirm;
+    if (!j.valid() || !j.getInt("level", level) || level < 1 || level > 3 ||
+        !j.getStr("confirm", confirm) || confirm != "DEJAM")
+      return webSendError(400, "Confirm DEJAM and choose level 1, 2 or 3.");
+    if (powerLow() || !queueDejam(level)) return webSendError(409, "Busy or low power.");
+    sendOk("Queued");
+  });
   webOnBody("/api/sound/preview", HTTP_POST, [] {
     if (!webCheckAuth()) return;
     soundPlay(SOUND_PREVIEW);
