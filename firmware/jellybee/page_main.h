@@ -38,19 +38,20 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
 .bad{color:#c0392b}
 .key{font-family:ui-monospace,monospace;font-size:1.1em;word-break:break-all;background:#fff3c4;padding:8px;border-radius:8px}
 .hide{display:none}
-</style></head><body><main>
+[hidden]{display:none!important}</style></head><body><main>
 <header><h1>&#x1F41D; Jellybee</h1>
-<nav><button class="alt" id="tabHome" onclick="tab('home')">Home</button><button class="alt" id="tabSet" onclick="tab('set')">Settings</button><button class="alt" onclick="tab('debug')">Debug</button></nav></header>
+<nav id="nav" hidden><button class="alt" id="tabHome" onclick="tab('home')">Home</button><button class="alt" id="tabSet" onclick="tab('set')">Settings</button><button class="alt" onclick="tab('debug')">Debug</button></nav></header>
 
 <div class="card hide" id="keyCard">
  <h2>Your key</h2>
- <div id="keyNew" class="hide"><p>This browser remembers your key. To connect another device, open Settings → Key → Show key here.</p><div class="key" id="keyShow"></div>
- <button style="margin-top:10px" onclick="keyDone()">Got it</button></div>
- <div id="keyAsk" class="hide"><p>Enter the Jellybee key to use this page.</p>
- <input id="keyIn" autocapitalize="none" autocorrect="off"><button style="margin-top:10px" onclick="keySave()">Use this key</button></div>
+ <p>New phone? Get the key here, then authorize this browser.</p>
+ <button id="getKey" onclick="getKey()">Get key</button>
+ <div hidden id="keyStage"><div class="key" id="keyShow"></div>
+ <button id="authorize" onclick="authorize()">Authorize</button></div>
+ <p role="status" id="keyMessage"></p>
 </div>
 
-<section id="debug" class="hide">
+<div id="controls" hidden><section id="debug" class="hide">
 <h2>Hardware check</h2><p id="readings" style="white-space:pre-line">Waiting for readings…</p>
 <button onclick="post('/api/sound/preview',{})">Play chime</button>
 <div id="bench" class="hide"><p>Empty hopper only. Secure the motor and keep clear.</p>
@@ -131,10 +132,10 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
  <small>Jellybee restarts as the open "Jellybee-Setup" network so you can pick a new one.</small>
 </div>
 </section>
-</main><script>
+</div></main><script>
 const $=id=>document.getElementById(id);
 let busy=false,timer=0;
-function key(){return localStorage.jbKey||''}
+function key(){return activeKey}
 async function call(path,opt={}){
   opt.headers=Object.assign({'Authorization':'Bearer '+key()},opt.headers||{});
   const r=await fetch(path,opt);
@@ -156,17 +157,36 @@ function toggleKey(show=$('keyToggle').textContent==='Show key'){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)toggleKey(false)});
 function tab(t){toggleKey(false);$('debug').classList.toggle('hide',t!='debug');$('home').classList.toggle('hide',t!='home');$('set').classList.toggle('hide',t!='set');if(t=='set')loadSettings()}
-function askKey(){$('keyCard').classList.remove('hide');$('keyAsk').classList.remove('hide');$('keyNew').classList.add('hide')}
-function keySave(){localStorage.jbKey=$('keyIn').value.trim();$('keyCard').classList.add('hide');refresh()}
-function keyDone(){$('keyCard').classList.add('hide')}
-function showNewKey(k){localStorage.jbKey=k;$('keyShow').textContent=k;$('keyCard').classList.remove('hide');$('keyNew').classList.remove('hide');$('keyAsk').classList.add('hide')}
-async function start(){
-  if(!key()){
-    try{const r=await fetch('/api/claim',{method:'POST'});if(r.ok){showNewKey((await r.json()).token)}else{askKey();return}}
-    catch(e){askKey();return}
-  }
-  refresh();
+let activeKey='';
+function remember(k){activeKey=k;try{if(k)localStorage.jbKey=k;else localStorage.removeItem('jbKey')}catch{}}
+function askKey(){
+ clearTimeout(timer);remember('');tab('home');
+ $('controls').hidden=$('nav').hidden=true;
+ $('keyCard').classList.remove('hide');$('keyShow').textContent='';
+ $('keyStage').hidden=true;$('getKey').hidden=false;$('keyMessage').textContent='';
 }
+async function getKey(){
+ $('getKey').disabled=true;
+ try{
+  const r=await fetch('/api/claim',{method:'POST',headers:{'X-Jellybee-Key':'get'}});
+  const j=await r.json();if(!r.ok||!j.token)throw Error();
+  $('keyShow').textContent=j.token;$('keyStage').hidden=false;$('getKey').hidden=true;
+  $('keyMessage').textContent='';
+ }catch{$('keyMessage').textContent='Open Jellybee in your browser and try again.'}
+ finally{$('getKey').disabled=false}
+}
+async function authorize(k=$('keyShow').textContent){
+ if(!k)return askKey();
+ $('authorize').disabled=true;
+ try{
+  const r=await fetch('/api/status',{headers:{Authorization:'Bearer '+k}});
+  if(!r.ok||(await r.json()).name!=='Jellybee')throw Error();
+  remember(k);$('keyShow').textContent='';$('keyCard').classList.add('hide');
+  $('controls').hidden=$('nav').hidden=false;refresh();
+ }catch{askKey();$('keyMessage').textContent='Please get the current key again.'}
+ finally{$('authorize').disabled=false}
+}
+function start(){let k='';try{k=localStorage.jbKey}catch{}authorize(k||'')}
 function say(t,bad){const e=$('result');e.textContent=t;e.className=bad?'bad':''}
 async function give(n){
   if(!(n>=1)){say('Pick how many beans.',1);return}
@@ -201,7 +221,7 @@ async function refresh(){
     $('hist').innerHTML=h.history.map(e=>'<li><span class="n">'+e.beans+'</span><span>'+esc(e.message)+
       ' <small>'+esc(e.source)+(e.reason?' &middot; '+esc(e.reason):'')+' '+ago(e)+'</small></span></li>').join('')||'<li class="soft">Nothing yet.</li>';
   }catch(e){}
-  timer=setTimeout(refresh,busy?1500:10000);
+  if(key())timer=setTimeout(refresh,busy?1500:10000);
 }
 async function loadSettings(){
   try{
@@ -219,7 +239,7 @@ async function save(o){
 }
 async function newKey(){
   if(!confirm('Make a new key? Every app, script and AI using the old one will stop working until you give it the new one.'))return;
-  const j=await post('/api/token',{});if(j.token){showNewKey(j.token);loadSettings()}
+  const j=await post('/api/token',{});if(j.token){remember(j.token);loadSettings()}
 }
 async function forgetWifi(){
   if(!confirm('Forget the Wi-Fi network? Jellybee will restart as "Jellybee-Setup".'))return;

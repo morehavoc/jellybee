@@ -18,7 +18,7 @@ button.link{background:none;color:#a06a00;padding:6px;margin:4px 0 0;font-weight
 small{color:#7a6540}
 </style></head><body><main>
 <h1>&#x1F41D; Jellybee setup</h1>
-<p><a href="/app">Use Jellybee without Wi-Fi</a> · Keeps your saved network. Open http://192.168.4.1/app in your regular browser and save your access key for home.</p>
+<p><a href="/app">Use Jellybee without Wi-Fi</a> · Keeps your saved network. Open http://192.168.4.1/app in your regular browser and tap Get key, then Authorize.</p>
 <p>Pick your home Wi-Fi so Jellybee can join it. Then you'll find it at <b>http://jellybee.local</b>.</p>
 <div class="card">
 <label for="pick">Network</label>

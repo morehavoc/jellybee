@@ -153,20 +153,23 @@ static void handleSettingsPost() {
 }
 
 // ---------------------------------------------------------------- key (token)
-// First boot makes a random key. Until someone claims it, POST /api/claim hands it out once, so the first browser
-// to open the page on the home network gets it and keeps it in localStorage. After that it is never shown again.
+// Local recovery is intentional. Only the device page should be able to request it in a browser.
 static void handleClaim() {
-  JsonOut o;
-  bool given;
-  {
-    StateLock l;
-    given = !settings.tokenClaimed;
-    if (given) o.obj().str("token", settings.token).end();
-    settings.tokenClaimed = true;
-    settingsMarkDirty();
+  String host = server.hostHeader();
+  host.toLowerCase();
+  if (host.endsWith(":80")) host.remove(host.length()-3);
+  if ((host != String(HOSTNAME)+".local" && host != WiFi.localIP().toString() &&
+       host != WiFi.softAPIP().toString()) || server.header("Origin") != String("http://")+host ||
+       server.header("X-Jellybee-Key") != "get") {
+    webSendError(403, "Open the Jellybee page directly to get your key.");
+    return;
   }
-  if (given) webSendJson(200, o.text());
-  else webSendError(403, "The key was already handed out. Enter it on the page, or make a new one from a browser that has it.");
+  JsonOut o;
+  { StateLock l;
+    o.obj().str("token", settings.token).end();
+    if (!settings.tokenClaimed) { settings.tokenClaimed = true; settingsMarkDirty(); }
+  }
+  webSendJson(200, o.text());
 }
 
 static void handleNewToken() {
@@ -255,6 +258,7 @@ class UploadRoute : public RequestHandler {
 // ---------------------------------------------------------------- pages and fallbacks
 static void sendPage(const char *html) {
   server.sendHeader("Cache-Control", "no-cache");
+  server.sendHeader("X-Frame-Options", "DENY");
   server.send_P(200, "text/html; charset=utf-8", html);
 }
 
@@ -275,6 +279,8 @@ static void handleNotFound() {
 }
 
 void webBegin() {
+  const char *headers[] = {"Authorization", "Origin", "X-Jellybee-Key"};
+  server.collectHeaders(headers, 3);
   server.enableCORS(true);
   server.on("/", HTTP_GET, [] { sendPage(netSetupMode() && !netConnected() ? PAGE_SETUP : PAGE_MAIN); });
   server.on("/app", HTTP_GET, [] { sendPage(PAGE_MAIN); });

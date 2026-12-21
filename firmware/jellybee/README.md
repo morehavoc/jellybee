@@ -1,4 +1,4 @@
-# Jellybee firmware 1.0.0-rc5
+# Jellybee firmware 1.0.0-rc6
 
 The assembled board leaves J18 (D0) open. Keep HAS_VSENSE false. Voltage and power.ok are null, and the low-voltage warning and cutoff described below apply only to builds with a wired divider. Use the tested 9 V supply. The motor driver UART check remains active.
 
@@ -32,7 +32,7 @@ arduino-cli monitor -p /dev/cu.usbmodemXXXX -c baudrate=115200
 Compile from this folder with `arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32C6 --build-property upload.maximum_size=1966080 --build-property compiler.cpp.extra_flags=-DJB_BENCH --build-path /tmp/jb-bench-web .` and use that build path for USB upload.
 Only the bench build enables the authenticated one-pocket jog. Secure the empty mechanism and keep clear. Debug shows the sensing status, beam and driver. Play the chime and check the idle chase. Confirm a single 45° jog. This plain move bypasses counting and jam recovery. Install the normal build before filling.
 
-Join Jellybee-Setup and open http://192.168.4.1/app in a regular browser to use it without changing the saved network. Save the first key for jellybee.local, which has separate browser storage. The setup network is open. Use it in trusted surroundings. Without internet, clock sync and online webhooks may be unavailable. The blue setup chase runs for three seconds every fifteen seconds when idle and healthy.
+Join Jellybee-Setup and open http://192.168.4.1/app in a regular browser to use it without changing the saved network. Tap Get key then Authorize on each new browser or address. The setup network is open. Use it in trusted surroundings. Without internet, clock sync and online webhooks may be unavailable. The blue setup chase runs for three seconds every fifteen seconds when idle and healthy.
 
 ## First-time setup (for Danny and Bethany)
 
@@ -41,20 +41,13 @@ Join Jellybee-Setup and open http://192.168.4.1/app in a regular browser to use 
 2. The lights circle blue: it is waiting for Wi-Fi. On your phone, join the open network **Jellybee-Setup**; the setup
    page opens (if it doesn't, browse to http://192.168.4.1). Pick your 2.4 GHz home network, enter the password,
    tap Join. Jellybee restarts and joins it.
-3. Back on your home Wi-Fi, open **http://jellybee.local**. The first browser to open it is given the **key** and keeps
-   it. See Settings → Key → Show key in that browser to connect another device.
+3. Back on your home Wi-Fi, open **http://jellybee.local**. Tap **Get key → Authorize**. Repeat on any new phone. Settings → Key → Show key reveals the API key.
 4. Settings: daily cap, most beans per go, volume/mute (and "Play the chime"), lights, the webhook, time zone.
 
 If the saved network is down for a minute at power-up, Jellybee opens Jellybee-Setup again (and keeps retrying the
 old network every 3 minutes while no phone is connected to the access point). "Forget Wi-Fi" in Settings starts over.
 
-**The key, and why it works this way.** There are no buttons and no screen, so the device makes a random 24-character
-key on first boot and hands it out exactly once, to the first browser that opens the control page on either network
-(`POST /api/claim`). Everything that does something (page actions, REST, MCP, OTA) needs it as `Authorization:
-Bearer <key>`; it is compared in constant time and never returned by a GET. The page keeps it in localStorage.
-Lost it everywhere? Plug the XIAO into a computer (main power off) and type `token` in the serial console, or make
-a new one from any browser that still has it (Settings → Key). The risk accepted: someone else on your LAN could
-claim it in the minutes before you open the page. The webhook token and Wi-Fi password are never sent back either.
+**Trusted networks only.** Anyone who can reach Jellybee can retrieve the shared key and control dispensing, settings and firmware updates. This is an accidental-use guard. Each browser retrieves the key from the device page, then validates and saves it on Authorize. Reauthorize after rotation. Wi-Fi onboarding remains available before authorization on the setup network. Keep Jellybee off public networks and do not forward its port.
 
 ## REST API
 
