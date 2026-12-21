@@ -1,0 +1,17 @@
+/Users/jaws/shiver-data/Loose/scripts/jellybee-cad/render16c.py:14: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  obj.data.materials.clear();obj.data.materials.append(mat);mat.use_nodes=True;node=mat.node_tree.nodes.get("Principled BSDF");node.inputs["Base Color"].default_value=(*rgb,1);node.inputs["Metallic"].default_value=mat.metallic
+00:01.644  render           | Saved: '/Users/jaws/shiver-data/Loose/files/jelly-bean-dispenser/cad/v0.6/tray16c-detail.png'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+Timer 'STL Import' took 3.37 ms
+Timer 'STL Import' took 2.04 ms
+Timer 'STL Import' took 2.13 ms
+Timer 'STL Import' took 1.49 ms
+Timer 'STL Import' took 73542 ns
+Timer 'STL Import' took 1.21 ms
+Timer 'STL Import' took 0.28 ms
+Timer 'STL Import' took 0.71 ms
+Timer 'STL Import' took 1.93 ms
+Timer 'STL Import' took 0.67 ms
+Timer 'STL Import' took 1.16 ms
+
+Blender quit

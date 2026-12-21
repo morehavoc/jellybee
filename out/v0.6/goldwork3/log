@@ -1,0 +1,3 @@
+[2026-12-13 16:51:37.226586] [0x00000001fd47ff80] [error]   [GCodeProcessor.cpp:6045 process_T] Invalid T command (T1001).
+[2026-12-13 16:51:37.848345] [0x00000001fd47ff80] [error]   [GCodeProcessor.cpp:6045 process_T] Invalid T command (T65535).
+[2026-12-13 16:51:37.848357] [0x00000001fd47ff80] [error]   [GCodeProcessor.cpp:6045 process_T] Invalid T command (T65279).

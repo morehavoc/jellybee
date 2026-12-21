@@ -23,7 +23,7 @@ All 11 header pins are used.
 
 | XIAO pin | GPIO | Goes to | Used in the bench test |
 |---|---|---|---|
-| D0 | 0 | Input-voltage sense (divider from the 9 V rail: 100 k to 9 V, 10 k to GND, 100 nF to GND, scale reading ×11) | no |
+| D0 | 0 | Spare on assembled board (J18 open). Optional input-voltage sense (divider from the 9 V rail: 100 k to 9 V, 10 k to GND, 100 nF to GND, scale reading ×11) | no |
 | D1 | 1 | Break-beam receiver, signal wire | **yes** |
 | D2 | 2 | LED string data (through a 330 ohm resistor) | no |
 | D3 | 21 | TMC2209 EN (LOW = motor on) | **yes** |
@@ -131,3 +131,12 @@ The factory BIGTREETECH V1.3 labels PDN_UART as RX, fourth from EN just after MS
 - [SN74AHCT125N](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) DIP. Pin 14 to 5 V, 7 to GND, 100 nF directly across those pins. Pin 1 low, D2 into 2 with 10 kΩ pulldown, 3 through separate 330–470 Ω near first DIN. Tie 4, 10, 13 high and 5, 9, 12 low. Leave 6, 8, 11 open.
 - Feed the rim through a detachable 3-wire connection from figure-eight DOUT and shared 5 V/GND. Allow 1000 µF ≥10 V at the string and 100 µF ≥16 V at VM. Check polarity. Verify 9 V trigger and 5 V buck with a meter before loading. Disconnect external XIAO 5 V feed before using onboard USB. Keep grounds common.
 - Optional sense divider revised to ×11 for extra headroom. Do not use the old ratio. Check rails, peak load, audible noise and buck temperature with simultaneous motor, lights, chime and Wi-Fi before enclosure. Limit brightness and volume to measured margin.
+
+## LED chain as mounted (Christopher, 2026-12-21, counts not yet confirmed)
+One 50-LED fairy string, in chain order:
+1. LED 0: skipped (unused).
+2. Rim (glows up into the tube): starts with the first LED to the right of the ramp, as seen from the ramp, and goes all the way around the circle. CAD has 16 rim pockets.
+3. Two unused LEDs.
+4. Figure eight (front of the infinity symbol): starts top left, goes down, crosses to the centre one, then the right loop. Confirmed front numbering starts at the top of the left loop. LED 3 (chain index 21) is shared. Chase 1–10, 3, 11–15, then 1. See Loose/files/t-770afzny/led-mounted.png. CAD has 15 front pockets.
+5. Leftover LEDs at the end: he will report how many, which confirms the counts. If the counts are 16 and 15, 16 are left over.
+Firmware keeps these as constants plus a figure-eight path table so the counts can change without code changes.

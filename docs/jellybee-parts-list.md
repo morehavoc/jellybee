@@ -1,5 +1,7 @@
 # Jellybee parts list (Amazon, checked 2026-11-29)
 
+**Build update 2026-12-19** — Use 9 V from the trigger and 5.0 V from the buck. The 15 V references below are historical shopping notes.
+
 Prices and stock were checked on Amazon on 2026-11-29 and will change. Nothing has been ordered.
 
 ## Electronics and mechanics

@@ -1,0 +1,239 @@
+// The main page: one self-contained file (inline CSS and JS) so it works with no internet.
+// Every action calls the REST API with the key kept in this browser's localStorage.
+#pragma once
+#include <pgmspace.h>
+
+static const char PAGE_MAIN[] PROGMEM = R"HTML(<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jellybee</title>
+<style>
+:root{--honey:#f5b400;--deep:#c77d00;--ink:#3a2a10;--soft:#7a6540;--bg:#fff8e6;--card:#fff}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);
+ background-image:radial-gradient(circle at 20px 20px,#f5b40014 12px,transparent 13px);background-size:40px 40px}
+main{max-width:520px;margin:auto;padding:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+h1{font-size:1.7em;margin:.2em 0;flex:1}
+h2{font-size:1.1em;margin:0 0 10px}
+nav button{width:auto;margin:0 0 0 6px;padding:8px 12px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 10px #0001;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px;background:var(--honey);color:var(--ink);cursor:pointer}
+button.alt{background:#f1e4c4}
+button.warn{background:#e8553e;color:#fff}
+button:disabled{opacity:.5}
+.big button{font-size:1.5em;padding:18px 0}
+input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #d9c49a;box-sizing:border-box;width:100%;background:#fff}
+input[type=range]{padding:0}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.sw{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px;font-weight:600}
+.sw input{width:auto;transform:scale(1.4)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.stats b{display:block;font-size:1.4em}
+small,.soft{color:var(--soft)}
+#result{min-height:1.4em;margin-top:10px;font-weight:600}
+ul{list-style:none;padding:0;margin:0}
+li{padding:8px 0;border-bottom:1px solid #f1e4c4;display:flex;gap:8px}
+li .n{font-weight:800;min-width:2.2em;text-align:right}
+.bad{color:#c0392b}
+.key{font-family:ui-monospace,monospace;font-size:1.1em;word-break:break-all;background:#fff3c4;padding:8px;border-radius:8px}
+.hide{display:none}
+</style></head><body><main>
+<header><h1>&#x1F41D; Jellybee</h1>
+<nav><button class="alt" id="tabHome" onclick="tab('home')">Home</button><button class="alt" id="tabSet" onclick="tab('set')">Settings</button><button class="alt" onclick="tab('debug')">Debug</button></nav></header>
+
+<div class="card hide" id="keyCard">
+ <h2>Your key</h2>
+ <div id="keyNew" class="hide"><p>This browser remembers your key. To connect another device, open Settings → Key → Show key here.</p><div class="key" id="keyShow"></div>
+ <button style="margin-top:10px" onclick="keyDone()">Got it</button></div>
+ <div id="keyAsk" class="hide"><p>Enter the Jellybee key to use this page.</p>
+ <input id="keyIn" autocapitalize="none" autocorrect="off"><button style="margin-top:10px" onclick="keySave()">Use this key</button></div>
+</div>
+
+<section id="debug" class="hide">
+<h2>Hardware check</h2><p id="readings" style="white-space:pre-line">Waiting for readings…</p>
+<button onclick="post('/api/sound/preview',{})">Play chime</button>
+<div id="bench" class="hide"><p>Empty hopper only. Secure the motor and keep clear.</p>
+<button id="jog" onclick="jogMotor()">Turn one pocket</button></div>
+</section>
+<section id="home">
+<div class="card">
+ <h2>Give beans</h2>
+ <div class="big"><button onclick="give(1)">1</button><button onclick="give(3)">3</button><button onclick="give(5)">5</button></div>
+ <div class="row" style="margin-top:10px"><input id="custom" type="number" min="1" max="40" placeholder="How many?" inputmode="numeric">
+ <button style="width:7em" onclick="give(+custom.value)">Give</button></div>
+ <input id="reason" style="margin-top:10px" maxlength="95" placeholder="What for? (optional)">
+ <div id="result"></div>
+ <button class="warn hide" id="stopBtn" onclick="post('/api/stop',{})">Stop</button>
+</div>
+<div class="card">
+ <h2>Today</h2>
+ <div class="stats">
+  <div><b id="sToday">-</b><small>beans today</small></div>
+  <div><b id="sLeft">-</b><small>left under the daily cap</small></div>
+  <div><b id="sTotal">-</b><small>all time</small></div>
+  <div><b id="sVolt">-</b><small>power</small></div>
+ </div>
+ <p class="soft" id="sLine"></p>
+</div>
+<div class="card"><h2>Recent</h2><ul id="hist"></ul><small>Kept since the last restart.</small></div>
+</section>
+
+<section id="set" class="hide">
+<div class="card"><h2>Limits</h2>
+ <label for="cap">Daily cap (beans per day)</label><input id="cap" type="number" min="1" max="500" onchange="save({daily_cap:+this.value})">
+ <label for="per">Most beans in one go</label><input id="per" type="number" min="1" max="40" onchange="save({per_call_max:+this.value})">
+ <small>Apps and AIs get these limits too. Hard limit 40 per go.</small>
+</div>
+<div class="card"><h2>Sound</h2>
+ <label for="vol">Volume <span id="volN"></span></label><input id="vol" type="range" min="0" max="100" oninput="volN.textContent=this.value" onchange="save({volume:+this.value})">
+ <div class="sw">Mute<input id="mute" type="checkbox" onchange="save({muted:this.checked})"></div>
+ <button class="alt" onclick="post('/api/sound/preview',{})">Play the chime</button>
+</div>
+<div class="card"><h2>Lights</h2>
+ <div class="sw">Lights on<input id="ledon" type="checkbox" onchange="save({leds_on:this.checked})"></div>
+ <label for="bri">Brightness <span id="briN"></span></label><input id="bri" type="range" min="0" max="100" oninput="briN.textContent=this.value" onchange="save({brightness:+this.value})">
+</div>
+<div class="card"><h2>Webhook</h2>
+ <p class="soft">After each dispense Jellybee can tell another service. A Beeminder goal URL
+ (https://www.beeminder.com/<i>you</i>/<i>goal</i>) adds a datapoint; any other URL gets a JSON POST.</p>
+ <label for="whu">URL (empty = off)</label><input id="whu" type="url" maxlength="200" onchange="save({webhook_url:this.value.trim()})">
+ <label for="wht">Token <span id="whtState" class="soft"></span></label>
+ <div class="row"><input id="wht" type="password" maxlength="200" placeholder="Beeminder auth token or Bearer token">
+ <button class="alt" style="width:6em" onclick="save({webhook_token:wht.value.trim()}).then(()=>wht.value='')">Save</button></div>
+ <label for="whv">Value sent</label><select id="whv" onchange="save({webhook_value:this.value})">
+ <option value="trigger">1 per dispense</option><option value="beans">Number of beans</option></select>
+ <small id="whLast"></small>
+</div>
+<div class="card"><h2>Time zone</h2>
+ <select id="tz" onchange="save({tz:this.value})">
+ <option value="EST5EDT,M3.2.0,M11.1.0">US Eastern</option><option value="CST6CDT,M3.2.0,M11.1.0">US Central</option>
+ <option value="MST7MDT,M3.2.0,M11.1.0">US Mountain</option><option value="MST7">Arizona</option>
+ <option value="PST8PDT,M3.2.0,M11.1.0">US Pacific</option><option value="AKST9AKDT,M3.2.0,M11.1.0">Alaska</option>
+ <option value="HST10">Hawaii</option><option value="GMT0BST,M3.5.0/1,M10.5.0">UK</option>
+ <option value="CET-1CEST,M3.5.0,M10.5.0/3">Central Europe</option><option value="UTC0">UTC</option></select>
+ <small>The day (and the daily cap) starts at midnight here.</small>
+</div>
+<div class="card"><h2>Key</h2>
+ <p class="soft">Apps, scripts and AIs use this key (Authorization: Bearer ...).</p>
+ <div class="key" id="keyCur"></div>
+ <div class="row" style="margin-top:10px"><button class="alt" id="keyToggle" onclick="toggleKey()">Show key</button>
+ <button class="alt" onclick="newKey()">Make a new key</button></div>
+</div>
+<div class="card"><h2>Firmware</h2>
+ <p>Version <b id="ver"></b></p>
+ <input id="fw" type="file" accept=".bin"><button style="margin-top:10px" onclick="upload()">Update firmware</button>
+ <div id="fwMsg" class="soft"></div>
+</div>
+<div class="card"><h2>Wi-Fi</h2>
+ <p id="wifiNow" class="soft"></p>
+ <button class="warn" onclick="forgetWifi()">Forget Wi-Fi</button>
+ <small>Jellybee restarts as the open "Jellybee-Setup" network so you can pick a new one.</small>
+</div>
+</section>
+</main><script>
+const $=id=>document.getElementById(id);
+let busy=false,timer=0;
+function key(){return localStorage.jbKey||''}
+async function call(path,opt={}){
+  opt.headers=Object.assign({'Authorization':'Bearer '+key()},opt.headers||{});
+  const r=await fetch(path,opt);
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status==401){askKey();throw new Error('key')}
+  j._code=r.status;return j;
+}
+function post(path,body){return call(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+async function jogMotor(){
+ if(!confirm('Hopper empty and wheel clear? Turn 45°?'))return;
+ $('jog').disabled=true;
+ try{const j=await post('/api/jog',{});if(j.error)alert(j.error)}
+ catch(e){alert('Response lost. Check the wheel before retrying.')}
+ setTimeout(refresh,2500)
+}
+function toggleKey(show=$('keyToggle').textContent==='Show key'){
+ $('keyCur').textContent=show?key():key().replace(/./g,'•');
+ $('keyToggle').textContent=show?'Hide key':'Show key';
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)toggleKey(false)});
+function tab(t){toggleKey(false);$('debug').classList.toggle('hide',t!='debug');$('home').classList.toggle('hide',t!='home');$('set').classList.toggle('hide',t!='set');if(t=='set')loadSettings()}
+function askKey(){$('keyCard').classList.remove('hide');$('keyAsk').classList.remove('hide');$('keyNew').classList.add('hide')}
+function keySave(){localStorage.jbKey=$('keyIn').value.trim();$('keyCard').classList.add('hide');refresh()}
+function keyDone(){$('keyCard').classList.add('hide')}
+function showNewKey(k){localStorage.jbKey=k;$('keyShow').textContent=k;$('keyCard').classList.remove('hide');$('keyNew').classList.remove('hide');$('keyAsk').classList.add('hide')}
+async function start(){
+  if(!key()){
+    try{const r=await fetch('/api/claim',{method:'POST'});if(r.ok){showNewKey((await r.json()).token)}else{askKey();return}}
+    catch(e){askKey();return}
+  }
+  refresh();
+}
+function say(t,bad){const e=$('result');e.textContent=t;e.className=bad?'bad':''}
+async function give(n){
+  if(!(n>=1)){say('Pick how many beans.',1);return}
+  say('Dispensing '+n+'...');
+  try{
+    const j=await post('/api/dispense',{count:n,reason:$('reason').value,source:'web page'});
+    if(j.error){say(j.error,1)}else if(j._code==200){say(j.message,j.status!='ok'&&j.status!='miss')}
+    refresh();
+  }catch(e){if(e.message!='key')say('Could not reach Jellybee.',1)}
+}
+function ago(e){
+  if(e.time){const d=new Date(e.time);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(d.toDateString()==new Date().toDateString()?'':' '+d.toLocaleDateString())}
+  return '';
+}
+function esc(s){const d=document.createElement('span');d.textContent=s==null?'':s;return d.innerHTML}
+async function refresh(){
+  clearTimeout(timer);
+  try{
+    const s=await call('/api/status');
+    $('readings').textContent=[s.power.sensed?s.power.volts+' V':'Supply voltage unmonitored', 'Beam '+s.beam,'Driver '+s.driver,...(s.bench?[s.jog]:[]),s.busy?'Busy':'Idle','Network '+s.wifi.mode,'Uptime '+s.uptime_s+' s',s.free_heap+' bytes free RAM'].join('\n');
+    $('bench').classList.toggle('hide',!s.bench);
+    $('jog').disabled=s.busy||s.power.ok===false;
+    $('sToday').textContent=s.today;$('sLeft').textContent=s.left_today;$('sTotal').textContent=s.total;
+    $('sVolt').textContent=s.power.sensed?s.power.volts.toFixed(1)+' V':'N/A';$('sVolt').className=s.power.ok===false?'bad':'';
+    $('sLine').textContent=(s.power.ok!==false?'':'Needs a USB-C charger that gives 9 V. ')+
+      (s.wifi.connected?'Wi-Fi '+s.wifi.ssid+' ('+s.wifi.rssi+' dBm). ':'')+'Firmware '+s.version+'.';
+    busy=s.busy;$('stopBtn').classList.toggle('hide',!busy);
+    if(s.last&&s.last.status!='running'&&$('result').textContent.startsWith('Dispensing'))say(s.last.message,s.last.status!='ok'&&s.last.status!='miss');
+    $('ver').textContent=s.version;$('whLast').textContent='Last webhook: '+s.webhook;
+    $('wifiNow').textContent=s.wifi.connected?'Connected to '+s.wifi.ssid+' as '+s.wifi.ip:'Not connected';
+    const h=await call('/api/history?limit=15');
+    $('hist').innerHTML=h.history.map(e=>'<li><span class="n">'+e.beans+'</span><span>'+esc(e.message)+
+      ' <small>'+esc(e.source)+(e.reason?' &middot; '+esc(e.reason):'')+' '+ago(e)+'</small></span></li>').join('')||'<li class="soft">Nothing yet.</li>';
+  }catch(e){}
+  timer=setTimeout(refresh,busy?1500:10000);
+}
+async function loadSettings(){
+  try{
+    const s=await call('/api/settings');
+    $('cap').value=s.daily_cap;$('per').value=s.per_call_max;$('per').max=s.per_call_hard_limit;
+    $('vol').value=s.volume;$('volN').textContent=s.volume;$('mute').checked=s.muted;
+    $('bri').value=s.brightness;$('briN').textContent=s.brightness;$('ledon').checked=s.leds_on;
+    $('whu').value=s.webhook_url;$('whtState').textContent=s.webhook_token_set?'(set, hidden)':'(none)';$('whv').value=s.webhook_value;
+    const tz=$('tz');if(![...tz.options].some(o=>o.value==s.tz)){const o=document.createElement('option');o.value=o.textContent=s.tz;tz.add(o)}
+    tz.value=s.tz;toggleKey(false);
+  }catch(e){}
+}
+async function save(o){
+  try{const j=await post('/api/settings',o);if(j.error)alert(j.error);else loadSettings()}catch(e){}
+}
+async function newKey(){
+  if(!confirm('Make a new key? Every app, script and AI using the old one will stop working until you give it the new one.'))return;
+  const j=await post('/api/token',{});if(j.token){showNewKey(j.token);loadSettings()}
+}
+async function forgetWifi(){
+  if(!confirm('Forget the Wi-Fi network? Jellybee will restart as "Jellybee-Setup".'))return;
+  const j=await post('/api/wifi/reset',{});alert(j.message||j.error);
+}
+function upload(){
+  const f=$('fw').files[0];if(!f){$('fwMsg').textContent='Choose a .bin file first.';return}
+  const fd=new FormData();fd.append('firmware',f,f.name);
+  const x=new XMLHttpRequest();x.open('POST','/update');x.setRequestHeader('Authorization','Bearer '+key());
+  x.upload.onprogress=e=>{$('fwMsg').textContent='Uploading '+Math.round(e.loaded*100/e.total)+'%'};
+  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}$('fwMsg').textContent=j.message||j.error||x.status;
+    if(x.status==200)setTimeout(()=>location.reload(),15000)};
+  x.onerror=()=>{$('fwMsg').textContent='Upload failed.'};
+  x.send(fd);
+}
+start();
+</script></body></html>)HTML";

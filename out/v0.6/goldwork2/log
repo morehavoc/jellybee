@@ -1,0 +1,6 @@
+[2026-12-13 16:51:21.389637] [0x00000001fd47ff80] [error]   [PrintConfig.cpp:1442 get_extruder_nozzle_stats] malformed nozzle stat entry "1", skipped
+[2026-12-13 16:51:21.389659] [0x00000001fd47ff80] [error]   [PrintConfig.cpp:1442 get_extruder_nozzle_stats] malformed nozzle stat entry "1", skipped
+[2026-12-13 16:51:21.389666] [0x00000001fd47ff80] [error]   [PrintConfig.cpp:1442 get_extruder_nozzle_stats] malformed nozzle stat entry "1", skipped
+[2026-12-13 16:51:21.854740] [0x00000001fd47ff80] [error]   [GCodeProcessor.cpp:6045 process_T] Invalid T command (T1001).
+[2026-12-13 16:51:22.475448] [0x00000001fd47ff80] [error]   [GCodeProcessor.cpp:6045 process_T] Invalid T command (T65535).
+[2026-12-13 16:51:22.475461] [0x00000001fd47ff80] [error]   [GCodeProcessor.cpp:6045 process_T] Invalid T command (T65279).

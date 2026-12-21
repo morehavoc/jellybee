@@ -7,6 +7,13 @@ Firmware for the Jellybee dispenser (thread t-770afzny). Board: Seeed XIAO ESP32
   Was v0.1: Turns the disc from the stepper and counts beans through the
   break-beam, over a USB serial console (115200). No WiFi, LEDs or sound. Commands are listed at the top of the file.
   Compiles clean; **not yet run on hardware**.
+- `spin/spin.ino`: first-spin test (2026-12-20). Bench v0.12 plus a one-time autorun at power-up on main power, so the
+  motor can be tested without USB attached: 10 s wait, driver UART at 1000 mA (motor stays off if UART fails), one
+  pocket, 3 s pause, one full turn, motor off.
+- `jellybee/`: **production firmware 1.0.0-rc1** (2026-12-20): Wi-Fi setup portal, page at http://jellybee.local,
+  REST + MCP with a Bearer key, daily/per-call caps, bench v0.12 dispense logic, LEDs, chime, webhook (Beeminder or
+  JSON), OTA. Compiles (1.30 MB, custom `partitions.csv` with 1.875 MB OTA slots); not yet run on hardware. See
+  `jellybee/README.md` for build, flash, setup, API and MCP.
 - Wiring: `Loose/notes/jellybee-wiring.md` (pin map for the final machine too).
 
 Build and flash (arduino-cli with the `esp32:esp32` core 3.x, already on jaws-mini):
@@ -55,3 +62,10 @@ recoverJam returns beans counted during recovery, and d counts them toward the r
 
 ## v0.12
 Jam trip lowered from a 64 to a 60 rolling mean (sum < 900): his call that the window was too twitchy after low-hopper drag fired it. Beam pulse floor lowered from 1500 to 1000 us (a 1014 us pulse in sg5-06 and a shimmy miss in d-20261212-04 were real grazing beans). Short pulses and lost edges now print and appear in the d summary.
+Temporary diffuser/diffuser.ino uses the ESP32 core RMT driver, no extra library. Build as above using diffuser and /tmp/jb-diffuser. Disconnect motor supply and isolate external XIAO 5 V during USB programming. Run with regulated LED power and common ground. Cycles a chase, four white levels and amber. Restore bench afterwards.
+
+Temporary speaker/speaker.ino uses ESP_I2S from the same Arduino core. Build and upload as above substituting speaker for bench and /tmp/jb-speaker for /tmp/jb-bench. Main power disconnected and J removed for USB. Unplug USB before restoring J and main power. Motor supply stays disconnected. Three ascending notes every five seconds, cycling through peak amplitudes 6400, 9000 and 12800 at 48 kHz, both channels identical, LEDs idle.
+
+steady/steady.ino uses the same wiring and isolation as speaker. Compile and upload using steady and /tmp/jb-steady. A precomputed 660 Hz tone at 6400 peak plays for two seconds with fades, then two seconds of digital silence. Listen for ticks during the sustain and gaps.
+
+chime/chime.ino uses the steady test setup with sketch chime and /tmp/jb-chime. Precomputes the original three notes at 6400 peak before starting audio. Repeats every five seconds at 48 kHz.

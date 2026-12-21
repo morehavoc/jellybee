@@ -3,7 +3,7 @@
 A WiFi jelly bean dispenser: a bee-themed base under a glass bell jar that hands out an exact number of Jelly Belly
 beans on command (web page, REST, MCP). A gift build. Private repo.
 
-**Status:** Review CAD v0.6 in out/v0.6/jellybee_v0_6.step. Bench firmware v0.12 runs the mechanism. Integrated power, light, audio and enclosure tests remain.
+**Status:** Review CAD v0.6 in out/v0.6/jellybee_v0_6.step. The rc5 bench build in firmware/jellybee passed the empty one-pocket test on main power. Audio, Wi-Fi updates and lights work. Final assembly and loaded counting tests remain. See guide/ for the wiring generator and wiring/ for revision J.
 
 ## Layout
 | Folder | What |

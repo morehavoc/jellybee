@@ -393,3 +393,28 @@ Open jellybee_v0_6.step. Use print 8 to check the USB fit. Install shell first, 
 15 shallow figure-eight pockets with shared centre, 16 rim pockets clear of exit sector. Co-print shell with diffuser and bee with all colour regions together. Cone includes M3×6 head relief. Brass nominal 167 mm including 10 mm at cone and 6 mm at bee. Verify depth before cutting. Print three deck caps face down and three crown plugs separately. Secure with a removable dab of adhesive outside the candy area so none can come loose. Check seating and pull-off before gift. No physical validation of caps, populated board, wiring or final cable yet. Review model omits loose hardware, cables and individual LEDs.
 - USB coupon 8 nearly perfect with right-angle cable. Added 1 × 1 mm lip along full 12.5 mm lower outer edge, flush with outside, nominal 0.30 mm clearance to PCB. Fit with plug before gluing. Print 9 optional. STEP wing colour verified after reimport.
 - 2026-12-12 Correction: crown includes bean-contact guard. Use PLA Pure Apricot throughout 11+12 including dish and caps. Tray includes spout and also needs Pure or separate contact insert. Supersedes Silk+ Gold assignments.
+
+## Next assembly steps — December 14
+- [ ] Confirm the 50 × 70 mm perfboard mounting-hole spacing when it arrives.
+- [ ] Jaws to provide the wiring diagrams and perfboard layout before soldering.
+- [ ] Assemble and test the electronics.
+- [ ] Before gluing, dry-fit the 15 front LEDs and check the figure eight in normal room light at several brightness levels. Check both loops and the crossing for dim patches and hot spots. v0.6 leaves 6 mm of white PLA at the pockets versus 1.5 mm intended. Decide on changes only after testing.
+
+## December 18 assembly
+All prints complete. Bare perfboard and USB trigger fit, stack dry-fit looks good. Ramp visually aligned, bean passage untested.
+- [ ] Dry-fit populated board under deck, speaker and motor. Leave corner pads clear. Keep USB trigger loose and shell harness detachable.
+- [ ] Meter the 9 V trigger and set the unloaded buck to 5.0 V before connecting loads.
+- [ ] Wire controller, buffer and front LEDs. Test the shell alongside the tray before glue. Motor supply disconnected for the temporary diffuser sketch.
+- [ ] Restore bench firmware for mechanism testing. Route the harness clear of moving parts.
+- [ ] Final assembly after light test. Remove deck, seat shell, insert trigger socket first, reconnect harness and refit deck. Test ramp with beans.
+
+## Sound settings · 2026-12-20
+
+Christopher wants volume and mute on the production configuration page. Use the fourth bench level (6400 peak for the sine test) as the starting reference for normal playback. He prefers louder if clean. The speaker sounded fuzzy during notes. Compare the same level at 48 kHz before raising it. Recheck with the speaker mounted.
+Suggested behavior is a volume slider, a separate mute switch that retains the selected volume, and a preview button. Persist both settings across restarts and apply mute before any startup sound.
+
+## Production firmware 1.0.0-rc1 · 2026-12-21
+Loose/scripts/jellybee-firmware/jellybee (README inside). Built by an Opus agent from the bench v0.12, chime and diffuser code; compiles, not flashed. Wi-Fi setup AP "Jellybee-Setup" with captive portal, http://jellybee.local, web page with dispense and settings, REST, MCP at /mcp, webhook (Beeminder or JSON), OTA upload, LEDs, chime with volume/mute/preview, 8.5 V refusal. Defaults: daily cap 30, per-call max 10, volume 50, brightness 40. Key handed once to the first browser that opens the page.
+- Claude review: auth on every state-changing endpoint, secrets never returned, caps enforced under a lock, page escapes history text, webhook verifies TLS against pinned roots. Accepted risks: first-browser key claim; in setup-AP fallback (saved Wi-Fi failing) anyone nearby can change the Wi-Fi without the key; CORS open (the key protects, not the origin).
+- Outside review still owed: Ollama out of monthly usage and Codex declined the security review, 2026-12-20.
+- First hardware run: d 1/3/5 bowl counts with Wi-Fi busy (step timing), D0 voltage reading vs meter (else every dispense refuses), free heap during the first Beeminder post, LED order.

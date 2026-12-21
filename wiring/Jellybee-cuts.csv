@@ -1,0 +1,31 @@
+Wire,From,To,Cut mm,Strip mm per end,What
+B1,I9,R9,29,0,"BARE  Ground bus, row 9, I9 to R9"
+B2,L6,L8,12,0,BARE  5 V bus on DIP pins 12 to 14
+B3,L7,R8,24,0,"BARE  5 V bus, row 7, ends on amp VIN"
+B4,I4,I5,9,0,BARE  Ground on DIP pins 4 and 5
+W1,P17,P9,31,3,XIAO GND to ground bus
+W2,A10,K9,36,3,Driver GND to ground bus
+W3,I5,J9,21,3,DIP ground group to bus
+W4,Q7,R18,39,3,5 V bus to J
+W5,P16,A15,49,3,3V3 to driver VIO
+W14,L6,L4,16,3,"5 V across pin 11, insulated"
+W15,I4,I2,16,3,"GND across pin 6, insulated"
+W6,J13,G16,21,3,D5 to DIR
+W7,J14,G15,19,3,D4 to STEP
+W8,J15,G9,28,3,D3 to EN
+W9,P12,G12,33,3,D7 to RX
+W10,J16,I7,34,3,D2 to DIP pin 2
+W11,P13,R13,16,3,D8 to BCLK
+W12,P14,R14,16,3,D9 to LRC
+W13,P15,R12,20,3,D10 to DIN
+
+Harness,From,To,Count,Starting mm each,Note
+P1,PD + / -,Buck IN+ / IN-,2,95,9 V pair. Branch at the PD.
+P2,PD + / -,A9 / A10,2,175,9 V to driver. C2 1000 uF at the PD.
+P3,Buck OUT+ / OUT-,N6 / N10,2,110,Regulated 5 V pair.
+M1,Motor,A11-A14,4,210,Use the motor tail first.
+B1,Receiver W / R / K,I17 / Q16 / Q17,3,280,Reds and blacks joined to emitter.
+B2,Emitter R / K,into B1 reds / blacks,2,280,R1 + R2 in emitter red.
+F1,P6 / O10 / H6,Front + / - / DIN,3,245,R5 330 at DIN. C3 at input.
+F2,Front out,Rim in,3,260,3-pin disconnect.
+S1,Amp + / -,Speaker + / -,2,175,2-pin disconnect. Twist.
