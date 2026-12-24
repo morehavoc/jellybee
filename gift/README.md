@@ -7,7 +7,7 @@
 
 ## Your first bean
 
-1. **Fill the hopper.** Lift the jar, add Jelly Belly beans to just below the bee, replace the jar and put the dish below the chute.
+1. **Fill the hopper.** Lift the jar, add Jelly Belly beans no more than two-thirds of the way up to the bee, replace the jar and put the dish below the chute.
 2. **Plug in** using the supplied charger and cable.
 3. **Join Jellybee-Setup** in your phone’s Wi-Fi settings. The blue lights circle when it’s ready. Allow up to a minute.
 4. **Choose your home network** in the pop-up or at [192.168.4.1](http://192.168.4.1). Use trusted 2.4 GHz Wi-Fi. Enter the password, tap **Join** and let Jellybee restart.

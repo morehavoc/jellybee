@@ -5,7 +5,7 @@
 A WiFi jelly bean dispenser: a bee-themed base under a glass bell jar that hands out an exact number of Jelly Belly
 beans on command (web page, REST, MCP). A gift build. Private repo.
 
-**Status:** Review CAD v0.6 in out/v0.6/jellybee_v0_6.step. The installed gift firmware is rc17. With the shaft epoxied into the wheel, it dispenses without trouble with four bags of beans, just below the bee, which is the fill limit. Earlier, rc14 completed 14 loaded runs with 131 of 131 drops counted. In one 10-bean run, four pocket pitches without a drop triggered a 20° reverse. The wheel resumed and delivered exactly 10 beans. See guide/ for the wiring generator and wiring/ for revision J.
+**Status:** Review CAD v0.6 in out/v0.6/jellybee_v0_6.step. The installed gift firmware is rc17. With the shaft epoxied into the wheel, it dispenses without trouble with four bags of beans, about two-thirds of the way up to the bee, which is the fill limit. Earlier, rc14 completed 14 loaded runs with 131 of 131 drops counted. In one 10-bean run, four pocket pitches without a drop triggered a 20° reverse. The wheel resumed and delivered exactly 10 beans. See guide/ for the wiring generator and wiring/ for revision J.
 
 ## Layout
 | Folder | What |
