@@ -30,8 +30,8 @@ jb /api/status</pre>
 <p>Keep using this shell. Send JSON objects up to 4096 bytes. The examples use <code>-d</code> for POST. Only firmware upload uses multipart.</p>
 <h2 id="beans">02 / Dispense</h2>
 <h3>POST /api/dispense</h3>
-<p>rc14 also triggers recovery after four consecutive pocket pitches without a drop. All triggers share three attempts per request (20° reverse, shimmy, 90° reverse and return). <code>no_drop_recoveries</code> counts the subset triggered by missing drops. A genuinely empty hopper can also trigger these moves.</p>
-<p>From rc13 each motor dispense starts with a short reverse (about 8°) and a 100 ms pause. Any beans detected count toward the target. This preventive move is excluded from recovery_attempts.</p>
+<p>From rc14 Jellybee also triggers recovery after four consecutive pocket pitches without a drop. All triggers share five attempts per request (45° reverse, 30° shimmy, 90° reverse and return, 90° reverse, wide shimmy). From rc16 load readings are reported but no longer trigger recovery. <code>no_drop_recoveries</code> counts the subset triggered by missing drops. A genuinely empty hopper can also trigger these moves.</p>
+<p>From rc13 each motor dispense starts with a short reverse (about 30° from rc17) and a 100 ms pause. Any beans detected count toward the target. This preventive move is excluded from recovery_attempts.</p>
 <p><b>No motor test.</b> This records a miss and sends a real webhook if enabled. It can log a datapoint. The daily cap and normal checks still apply.</p>
 <pre>jb /api/dispense -d '{"count":1,"chance":0,"reason":"test"}'</pre>
 <p><b>Real beans.</b> This requests two and waits for the result.</p>
@@ -57,7 +57,7 @@ jb '/api/history?limit=5'</pre>
   "status":"ok", "source":"script",
   "reason":"tests passed", "message":"2 beans."
 }</pre>
-<p>After a motor run rc11 reports <code>recovery_attempts</code> (unjam routines started), <code>load_samples</code> (valid readings) and <code>min_load_mean</code> (lowest 15-reading average, null without a full window). Below 64 triggers jam detection. The wheel has no position feedback. A stuck wheel can also produce empty or timeout.</p>
+<p>After a motor run rc11 reports <code>recovery_attempts</code> (unjam routines started), <code>load_samples</code> (valid readings) and <code>min_load_mean</code> (lowest 15-reading average, null without a full window). From rc16 this is informational only. The wheel has no position feedback. A stuck wheel can also produce empty or timeout.</p>
 <p>Optional <code>chance</code> appears for a roll. Time is local with UTC offset or null before clock sync. Match the ID in history after a 202 or lost reply. <b>Never automatically repeat a dispense.</b> A retry can drop more beans.</p>
 <dl>
 <dt>running · ok · miss</dt><dd>In progress, target reached, or chance roll missed. Use beans for the actual count, even on failure.</dd>
@@ -117,7 +117,7 @@ jb /mcp -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stat
 <dt>POST /api/counts/reset</dt><dd>Body <code>{"confirm":"reset counts"}</code> erases daily and lifetime counts and history.</dd>
 <dt>POST /api/factory/reset</dt><dd>Exact body <code>{"confirm":"RESET"}</code> with no extra whitespace. Erases settings, Wi-Fi, key and counts. Keeps firmware and restarts in setup.</dd>
 <dt>POST /update</dt><dd>Multipart form file field firmware, application .bin only. Use Settings while idle. Successful upload restarts the device.</dd>
-<dt>POST /api/dejam · rc12+</dt><dd>Debug sends <code>{"level":1,"confirm":"DEJAM"}</code>. One move only. 1 reverses 20°, 2 shimmies three times, 3 reverses 90° and returns. Keep clear. Stop via /api/stop. Check history. recovery_done means the sequence ended, not proof of movement. Sensor detections count, no webhook.</dd>
+<dt>POST /api/dejam · rc12+</dt><dd>Debug sends <code>{"level":1,"confirm":"DEJAM"}</code>. One move only. 1 reverses 45°, 2 shimmies three times, 3 reverses 90° and returns. Keep clear. Stop via /api/stop. Check history. recovery_done means the sequence ended, not proof of movement. Sensor detections count, no webhook.</dd>
 <dt>POST /api/jog · bench only</dt><dd>Queues one pocket without counting. Empty hopper only. Keep clear. Absent on gift firmware.</dd>
 </dl>
 <a href="#start">Back to start ↑</a>

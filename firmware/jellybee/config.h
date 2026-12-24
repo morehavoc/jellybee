@@ -3,7 +3,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define JB_VERSION "1.0.0-rc14"
+#define JB_VERSION "1.0.0-rc17"
 
 // ---------------------------------------------------------------- pins
 constexpr bool HAS_VSENSE = false; // J18 left open on the assembled board
@@ -23,17 +23,18 @@ constexpr int PIN_I2S_DIN  = D10;
 constexpr long     STEPS_PER_REV   = 1600;   // 200-step motor x 8 microsteps
 constexpr int      POCKETS         = 8;
 constexpr float    DEG_PER_SEC     = 60.0f;  // the StallGuard threshold below is only valid at this speed
-constexpr uint16_t MOTOR_MA        = 1000;   // RMS current set over UART
+constexpr uint16_t MOTOR_MA        = 1300;   // RMS current set over UART (motor rated 2 A); 1000 stalled under a heavy bean load
 constexpr uint32_t ENABLE_SETTLE_MS = 300;   // StealthChop tunes at standstill; 5 ms made the first move rattle
-constexpr long PRE_REVERSE_STEPS = (STEPS_PER_REV * 8 + 180) / 360; // nearest step to 8 degrees
+constexpr long PRE_REVERSE_STEPS = (STEPS_PER_REV * 30 + 180) / 360; // nearest step to 30 degrees
 constexpr uint32_t PRE_PAUSE_MS = 100;
 constexpr long     PARK_STEPS      = 40;     // extra steps after the last bean so the disc stops between pockets
 constexpr int      DRY_POCKETS     = 4;      // consecutive pocket pitches without a drop trigger recovery
 constexpr long     BUDGET_EXTRA_POCKETS = 3; // travel budget per request = (count + 3) pockets
-constexpr int      JAM_LADDER_MAX  = 3;      // 1 reverse 20 deg, 2 shimmy, 3 back 90 deg and return; then "jammed"
+constexpr int      JAM_LADDER_MAX  = 5;      // 1 reverse 45 deg, 2 shimmy 30 deg, 3 back 90 and return, 4 back 90, 5 shimmy back 60, forward 40; then give up
 constexpr int      JAM_MAX_TRIPS   = 6;      // trips spread out over one request also end it as jammed
 constexpr int      SG_WINDOW       = 15;     // StallGuard rolling window (one reading every 100 ms)
 constexpr int      SG_TRIP_MEAN    = 64;     // Dec 12 jam averages reached 62.9
+constexpr bool     SG_TRIP_ON      = false;  // threshold was tuned at 1000 mA and missed real jams; missed drops trigger recovery
 constexpr uint32_t MIN_BEAN_US     = 1000;   // shorter blips are noise; 1014 us was a real grazing bean
 constexpr uint32_t LATE_BEAN_MS    = 400;    // after stopping, wait for a falling bean to clear the beam
 constexpr int      HARD_MAX_PER_CALL = 40;   // the mechanism's own limit, whatever the settings say

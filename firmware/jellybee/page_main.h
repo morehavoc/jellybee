@@ -59,7 +59,7 @@ li .n{font-weight:800;min-width:2.2em;text-align:right}
 <div class="card"><h2>Manual de-jam</h2>
 <p>Keep hands clear. Beans may fall. Unplug before touching the wheel.</p>
 <label for="moveLevel">One move per press</label>
-<select id="moveLevel"><option value="1">1 · Reverse 20°</option><option value="2">2 · Shimmy three times</option><option value="3">3 · Reverse 90° and return</option></select>
+<select id="moveLevel"><option value="1">1 · Reverse 45°</option><option value="2">2 · Shimmy three times</option><option value="3">3 · Reverse 90° and return</option></select>
 <div class="row" style="margin-top:10px"><button id="dejam" disabled onclick="dejamOnce()">De-jam</button>
 <button id="jamStop" class="warn" disabled onclick="stopRecovery()">Stop</button></div>
 <p id="jamResult" role="status"></p></div>

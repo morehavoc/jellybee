@@ -10,7 +10,7 @@ Firmware for the Jellybee dispenser (thread t-770afzny). Board: Seeed XIAO ESP32
 - `spin/spin.ino`: first-spin test (2026-12-20). Bench v0.12 plus a one-time autorun at power-up on main power, so the
   motor can be tested without USB attached: 10 s wait, driver UART at 1000 mA (motor stays off if UART fails), one
   pocket, 3 s pause, one full turn, motor off.
-- `jellybee/`: **production firmware 1.0.0-rc14** (2026-12-21). The installed gift build includes a short reverse before dispensing, automatic recovery based on motor load or missed drops, manual De-jam in Debug, a light guide, and REST and MCP help. See
+- `jellybee/`: **production firmware 1.0.0-rc17** (2026-12-22). The installed gift build includes a short reverse before dispensing, automatic recovery based on missed drops, manual De-jam in Debug, a light guide, and REST and MCP help. See
   `jellybee/README.md` for build, flash, setup, API and MCP.
 - Wiring: `Loose/notes/jellybee-wiring.md` (pin map for the final machine too).
 

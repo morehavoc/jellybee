@@ -1,4 +1,4 @@
-# Jellybee firmware 1.0.0-rc14
+# Jellybee firmware 1.0.0-rc17
 
 The assembled board leaves J18 (D0) open. Keep HAS_VSENSE false. Voltage and power.ok are null, and the low-voltage warning and cutoff described below apply only to builds with a wired divider. Use the tested 9 V supply. The motor driver UART check remains active.
 
@@ -144,3 +144,9 @@ rc12 Debug offers one confirmed recovery stage at a time via POST /api/dejam. St
 rc13 starts each actual dispense with up to 36 reverse microsteps (8.1 degrees), then holds for 100 ms. Beam detections during both phases count. No forward or parking move if already satisfied. Manual de-jam and chance misses are unchanged.
 
 rc14 uses four consecutive pocket pitches without a detection as a second recovery trigger. Each such attempt adds four pitches to the travel budget. Three recovery stages maximum per request shared with load triggers. Recovery drops count and can end the request. A truly empty hopper can also run all three stages.
+
+rc15 (2026-12-22, after the bean load was doubled): request 2db4c9-17 used all three recovery stages and still stuck at 1 of 3. The first recovery now raises the motor from 1000 to 1300 mA RMS (MOTOR_BOOST_MA) until the request ends; the next request starts at 1000 again. Two stages were added: 4 = back 90 degrees without returning, 5 = wide shimmy. Load trips and min_load_mean use only normal-current readings, because the threshold was tuned at 1000 mA. Missed drops remain the trigger while boosted. If a load trip occurred, giving up reports jammed. Otherwise it still reports empty (amber), worded "Stuck or out of beans". Manual de-jam also uses the higher current.
+
+rc16 (2026-12-22): Christopher found the rc15 jam was too much bean weight. The motor now always runs at 1300 mA RMS, replacing the rc15 boost. The load trip is off (SG_TRIP_ON) because its threshold was tuned at 1000 mA and it missed real jams; readings are still reported. Four pockets without a drop trigger the same five recovery stages. Use a maximum fill level: more current does not fix an overfilled tube.
+
+rc17 (2026-12-22): Christopher saw only a tiny wiggle and got 0 of 10 on rc16. Moves are larger: 30 degrees back before every dispense (was 8), recovery 1 = back 45 (was 20), 2 = three 30-degree shimmies (was 5), 5 = four cycles of back 60, forward 40 (was 30 and 20). Commanded angle is not wheel angle: if the 90-degree stages look like a small wiggle, the motor is stalling or its coupling is slipping.

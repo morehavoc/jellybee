@@ -91,7 +91,7 @@ static int turn(long steps, int stopAfterBeans = 0, bool watch = false) {
       wSum -= wWindow[slot]; wWindow[slot] = v; wSum += v;
       ++sampleCount;
       if (wSamples >= SG_WINDOW && (minSum < 0 || wSum < minSum)) minSum = wSum;
-      if (wSamples >= SG_WINDOW && wSum < SG_TRIP_MEAN * SG_WINDOW) {
+      if (wSamples >= SG_WINDOW && SG_TRIP_ON && wSum < SG_TRIP_MEAN * SG_WINDOW) {
         logf("watch jam at %ld (sum %d)\n", stepPos, wSum);
         motor(false); watchJam = true; break;
       }
@@ -104,7 +104,8 @@ static int turn(long steps, int stopAfterBeans = 0, bool watch = false) {
 
 static void pause(uint32_t ms) { vTaskDelay(pdMS_TO_TICKS(ms)); }
 
-// Escalating anti-jam: 1 = short reverse, 2 = shimmy, 3 = back 90 deg and return.
+// Escalating anti-jam: 1 = short reverse, 2 = shimmy, 3 = back 90 deg and return, 4 = back 90 deg and stay there
+// (the retry comes at the pinch from two pockets away), 5 = wide shimmy.
 // Beans that fall while clearing are delivered, so they count.
 static bool recoveryFault = false;
 static bool abortRecovery() {
@@ -126,11 +127,18 @@ static int recoverJam(int level, int target = 0) {
     return !stopFlag && (!target || got < target);
   };
   if (level <= 1) {
-    move(-STEPS_PER_REV / 18, 300);
+    move(-STEPS_PER_REV / 8, 300);
   } else if (level == 2) {
     for (int c = 0; c < 3; c++) {
-      if (!move(-STEPS_PER_REV / 72, 300) || abortRecovery()) break;
-      if (!move(+STEPS_PER_REV / 72, 300) || abortRecovery()) break;
+      if (!move(-STEPS_PER_REV / 12, 200) || abortRecovery()) break;
+      if (!move(+STEPS_PER_REV / 12, 200) || abortRecovery()) break;
+    }
+  } else if (level == 4) {
+    move(-STEPS_PER_REV / 4, 500);
+  } else if (level >= 5) {
+    for (int c = 0; c < 4; c++) {
+      if (!move(-STEPS_PER_REV / 6, 200) || abortRecovery()) break;
+      if (!move(+STEPS_PER_REV / 9, 200) || abortRecovery()) break;
     }
   } else if (move(-STEPS_PER_REV / 4, 500) && !abortRecovery()) {
     move(+STEPS_PER_REV / 4, 300);
@@ -228,8 +236,8 @@ MoveResult motorDispense(int want) {
     if (missing && late) continue;
     if (watchJam) ++trips;
     if (trips >= JAM_MAX_TRIPS || level >= JAM_LADDER_MAX) {
-      dry = missing;
-      solid = !missing;
+      solid = !missing || trips > 0;   // a load trip earlier in this request means a jam, not an empty hopper
+      dry = !solid;
       break;
     }
     if (abortRecovery()) break;

@@ -40,7 +40,7 @@ static const char FIELD_GUIDE[] =
   "empty=no further detections after recovery, timeout=travel budget reached (even with an empty hopper), stopped=stop requested, "
   "jammed=recovery exhausted, driver_error=driver or load fault, beam_blocked=chute obstructed, low_power=sensed supply low. "
   "Four consecutive pocket pitches without a drop trigger recovery. no_drop_recoveries counts these attempts. recovery_attempts counts unjam routines started, load_samples counts valid readings, "
-  "min_load_mean is the lowest 15-reading average (null without a full window). Below 64 trips detection. "
+  "min_load_mean is the lowest 15-reading average (null without a full window). Informational only. "
   "Empty or timeout can also mean a stuck wheel. No position feedback. "
   "Debug recovery_done means manual moves ended. Wheel movement is unverified. "
   "A short preventive reverse before dispensing counts drops but is excluded from recovery_attempts. "

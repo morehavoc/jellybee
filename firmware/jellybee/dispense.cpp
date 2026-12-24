@@ -202,7 +202,7 @@ static void runDispense(const Job &j) {
     else if (m.driverFault) { status = "driver_error"; snprintf(detail, sizeof detail, "Invalid motor load %u after %ld microsteps (%d beans).", m.loadReading, m.steps, m.counted); }
     else if (m.stopped)     { status = "stopped"; snprintf(detail, sizeof detail, "Stopped after %d beans.", m.counted); }
     else if (m.counted >= j.want) { status = "ok"; snprintf(detail, sizeof detail, "%d bean%s.", m.counted, m.counted == 1 ? "" : "s"); }
-    else if (m.dry)         { status = "empty";   snprintf(detail, sizeof detail, "Only %d of %d: no further drops after recovery. Check hopper, wheel and sensor.", m.counted, j.want); }
+    else if (m.dry)         { status = "empty";   snprintf(detail, sizeof detail, "Stuck or out of beans: %d of %d. If you can see beans, the wheel is jammed.", m.counted, j.want); }
     else                    { status = "timeout"; snprintf(detail, sizeof detail, "Only %d of %d before the travel limit: delivery uncertain.", m.counted, j.want); }
   }
   ledsSetDispensing(false);
